@@ -188,7 +188,7 @@ export default function Home({ onStart, gameState, navigate, updateState }) {
               </p>
 
               {/* SLEEK CADET SETUP SECTION */}
-              <div style={{
+              <div className="home-cadet-panel" style={{
                 background: 'rgba(6, 26, 16, 0.78)',
                 border: '1.5px solid rgba(74, 222, 128, 0.35)',
                 borderRadius: '20px',
@@ -271,7 +271,7 @@ export default function Home({ onStart, gameState, navigate, updateState }) {
               </div>
 
               {/* Quick Actions Bar */}
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <div className="home-actions" style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <button
                   className="btn btn-primary"
                   onClick={handleStart}
