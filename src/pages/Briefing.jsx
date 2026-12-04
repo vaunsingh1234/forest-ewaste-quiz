@@ -53,16 +53,16 @@ export default function Briefing({ onAccept, playerName, gameState }) {
   }, []);
 
   return (
-    <div className="page-enter" style={{
+    <div className="page-enter briefing-page" style={{
       minHeight: '100dvh',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       padding: '2rem',
     }}>
-      <div style={{ maxWidth: '640px', width: '100%' }}>
+      <div className="briefing-shell" style={{ maxWidth: '640px', width: '100%' }}>
         {/* Officer badge */}
-        <div style={{
+        <div className="briefing-officer-card" style={{
           display: 'flex',
           alignItems: 'center',
           gap: '1rem',
@@ -101,7 +101,7 @@ export default function Briefing({ onAccept, playerName, gameState }) {
         </div>
 
         {/* Terminal briefing */}
-        <div style={{
+        <div className="briefing-terminal-panel" style={{
           background: 'rgba(0,0,0,0.5)',
           border: '1px solid var(--border-card)',
           borderRadius: 'var(--radius-xl)',
@@ -174,7 +174,7 @@ export default function Briefing({ onAccept, playerName, gameState }) {
         </div>
 
         {/* Actions */}
-        <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
+        <div className="briefing-actions" style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
           {!showAccept && (
             <button
               className="btn btn-ghost btn-sm"
