@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">E-Waste: The Last Device</string>
+    <string name="title_activity_main">E-Waste: The Last Device</string>
+    <string name="package_name">com.varun.lastdevice</string>
+    <string name="custom_url_scheme">com.varun.lastdevice</string>
+</resources>
