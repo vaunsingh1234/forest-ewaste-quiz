@@ -158,7 +158,7 @@ export default function RepairLab({ gameState, recordDecision, onComplete, navig
         </div>
 
         {!allDone ? (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+          <div className="repair-lab-workspace" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
             {/* Left Column: Device Diagnostic Station */}
             <div style={{
               background: 'var(--bg-card)',

@@ -99,8 +99,8 @@ export default function ScrapYard({ gameState, updateState, onComplete, navigate
         </div>
 
         {phase === 'investigation' && (
-          <div>
-            <div style={{
+          <div className="scrap-investigation-workspace">
+            <div className="scrap-yard-warning" style={{
               background: 'rgba(239,68,68,0.06)',
               border: '1px solid rgba(239,68,68,0.2)',
               borderRadius: 'var(--radius-xl)',
@@ -117,7 +117,7 @@ export default function ScrapYard({ gameState, updateState, onComplete, navigate
               </p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '1.5rem', alignItems: 'start' }}>
+            <div className="scrap-yard-workspace" style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '1.5rem', alignItems: 'start' }}>
               {/* Interactive Scene */}
               <div style={{
                 background: 'var(--bg-card)',
@@ -171,7 +171,7 @@ export default function ScrapYard({ gameState, updateState, onComplete, navigate
                           onClick={() => handleHazardClick(hazard)}
                           style={{ cursor: 'pointer' }}
                         >
-                          <circle r="8" fill="transparent" />
+                          <circle r="11" fill="transparent" />
                           {!found && (
                             <circle r="5" fill="rgba(239,68,68,0.2)" stroke="rgba(239,68,68,0.6)" strokeWidth="0.5">
                               <animate attributeName="r" values="4;7;4" dur="1.5s" repeatCount="indefinite"/>

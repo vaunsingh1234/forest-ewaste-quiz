@@ -191,8 +191,8 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
   const handleWaypointClick = (loc) => {
     setSelectedLocationId(loc.id);
     if (isMobile) setShowMobileSheet(true);
-    if (isUnlocked(loc) && !isMobile) {
-      onLocationSelect(loc.id);
+    if (isUnlocked(loc)) {
+      if (!isMobile) onLocationSelect(loc.id);
     } else {
       setNotice(`Zone "${loc.name}" is locked. Complete preceding sector first!`);
       setTimeout(() => setNotice(null), 3000);
@@ -357,7 +357,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
 
         {/* Temporary Notice Toast */}
         {notice && (
-          <div className="city-map-layout" style={{
+          <div style={{
             marginBottom: '1rem',
             padding: '0.65rem 1rem',
             background: 'rgba(239, 68, 68, 0.15)',
@@ -380,7 +380,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
             PRIMARY VIEW: 3D ISOMETRIC ADVENTURE MAP (Matching Photo 2 in Game Theme)
             ========================================================================= */}
         {viewMode === 'map' && (
-          <div style={{
+          <div className="city-map-layout" style={{
             display: 'grid',
             gridTemplateColumns: isExpanded ? '1fr' : 'minmax(0, 1fr) 350px',
             gap: '1.5rem',
@@ -870,7 +870,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
               </div>
 
               {/* Diorama Footer Info Bar */}
-              <div style={{
+              <div className="city-map-footer" style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -914,7 +914,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
 
             {/* Tactical Right Sidebar: Sector Dossier & District Selector */}
             {!isExpanded && (
-              <div style={{
+              <div className="city-map-sidebar" style={{
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '1.25rem',

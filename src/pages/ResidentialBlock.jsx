@@ -54,15 +54,15 @@ export default function ResidentialBlock({ gameState, recordDecision, completePu
         </div>
 
         {phase === 'scene' && (
-          <div>
-            <div style={{
+          <div className="residential-workspace">
+            <div className="residential-scene-panel" style={{
               background: 'var(--bg-card)',
               border: '1px solid var(--border-card)',
               borderRadius: 'var(--radius-xl)',
               padding: '1.5rem',
               marginBottom: '1.5rem',
             }}>
-              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '1rem' }}>
+              <div className="residential-status" style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '1rem' }}>
                 <div className="status-dot status-dot-amber" />
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: '#86efac' }}>
                   RESIDENTIAL SANCTUARY — INVESTIGATION REQUIRED
@@ -70,7 +70,7 @@ export default function ResidentialBlock({ gameState, recordDecision, completePu
               </div>
 
               {/* Pip's Zone Briefing */}
-              <div style={{
+              <div className="residential-briefing" style={{
                 background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(16, 185, 129, 0.08) 100%)',
                 border: '1.5px solid rgba(74, 222, 128, 0.35)',
                 borderRadius: '16px',
@@ -91,13 +91,13 @@ export default function ResidentialBlock({ gameState, recordDecision, completePu
                 </div>
               </div>
 
-              <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '1.5rem' }}>
+              <p className="residential-description" style={{ color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '1.5rem' }}>
                 Residents are mixing electronic waste with household garbage. 
                 An old laptop was found with personal data accessible. 
                 Solve both puzzles to protect privacy and our environment!
               </p>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
+              <div className="residential-puzzles" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
                 {/* Code Puzzle Card */}
                 <div className="card" style={{
                   border: codePuzzleSolved ? '1px solid rgba(0,214,143,0.3)' : '1px solid var(--border-card)',

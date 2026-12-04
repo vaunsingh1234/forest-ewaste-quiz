@@ -111,9 +111,9 @@ export default function RecyclingCenter({ gameState, updateState, onComplete, na
         </div>
 
         {!complete ? (
-          <div>
+          <div className="recycling-root-layout">
             {/* Stats bar */}
-            <div style={{
+            <div className="recycling-stats" style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(4, 1fr)',
               gap: '0.75rem',
@@ -141,7 +141,7 @@ export default function RecyclingCenter({ gameState, updateState, onComplete, na
             </div>
 
             {/* Progress */}
-            <div style={{ marginBottom: '1.5rem' }}>
+            <div className="recycling-progress" style={{ marginBottom: '1.5rem' }}>
               <div className="progress-track" style={{ height: '8px' }}>
                 <div
                   className="progress-fill progress-green"
@@ -150,9 +150,10 @@ export default function RecyclingCenter({ gameState, updateState, onComplete, na
               </div>
             </div>
 
+            <div className="recycling-sort-workspace">
             {/* Current item */}
             {currentItem < sortingItems.length && (
-              <div style={{ marginBottom: '1.5rem' }}>
+              <div className="recycling-current-item" style={{ marginBottom: '1.5rem' }}>
                 <div style={{
                   background: 'var(--bg-card)',
                   border: `2px solid ${showResult ? (showResult.correct ? 'rgba(0,214,143,0.5)' : 'rgba(239,68,68,0.5)') : 'var(--border-card)'}`,
@@ -205,7 +206,7 @@ export default function RecyclingCenter({ gameState, updateState, onComplete, na
             )}
 
             {/* Bins */}
-            <div style={{
+            <div className="recycling-bins" style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
               gap: '1rem',
@@ -253,9 +254,10 @@ export default function RecyclingCenter({ gameState, updateState, onComplete, na
                 </div>
               ))}
             </div>
+            </div>
 
             {/* Combo guide */}
-            <div style={{ marginTop: '1.5rem', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+            <div className="recycling-combo-guide" style={{ marginTop: '1.5rem', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
               <span className="data-label">COMBO SYSTEM:</span>
               {comboMessages.map(c => (
                 <span key={c.label} style={{

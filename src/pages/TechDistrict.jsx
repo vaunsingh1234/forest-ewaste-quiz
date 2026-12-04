@@ -75,7 +75,7 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
 
         {/* Scene */}
         {phase === 'scene' && !showPuzzle && (
-          <div>
+          <div className="tech-district-workspace">
             <div style={{
               background: 'var(--bg-card)',
               border: '1px solid var(--border-card)',

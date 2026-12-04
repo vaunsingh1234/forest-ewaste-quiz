@@ -17,7 +17,7 @@ export default function Navbar({ currentPage, navigate, gameState, inMission, on
 
   if (presentationMode) {
     return (
-      <header style={{
+      <header className="app-navbar" style={{
         position: 'fixed',
         top: 0,
         left: 0,
@@ -44,7 +44,7 @@ export default function Navbar({ currentPage, navigate, gameState, inMission, on
   }
 
   return (
-    <header style={{
+    <header className="app-navbar" style={{
       position: 'fixed',
       top: 0,
       left: 0,

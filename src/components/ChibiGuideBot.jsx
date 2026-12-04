@@ -87,7 +87,7 @@ export default function ChibiGuideBot({
   customHint,
 }) {
   const [isExpanded, setIsExpanded] = useState(() =>
-    typeof window === 'undefined' || !window.matchMedia('(max-width: 768px)').matches
+    typeof window === 'undefined' || !window.matchMedia('(max-width: 768px), (hover: none) and (pointer: coarse)').matches
   );
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speechMuted, setSpeechMuted] = useState(false);
@@ -445,6 +445,7 @@ export default function ChibiGuideBot({
           {/* Mini speech teaser pill when collapsed */}
           {!isExpanded && (
             <div
+              className="chibi-hint-pill"
               onClick={() => {
                 playGuideChime('pop');
                 setIsExpanded(true);

@@ -7,7 +7,7 @@ export default function GameHUD({ gameState, timer, emergencyMode }) {
   const timeColor = timer.timeRemaining < 120 ? 'var(--accent-red)' : timer.timeRemaining < 300 ? 'var(--accent-amber)' : 'var(--accent-green)';
 
   return (
-    <div style={{
+    <div className="game-hud" style={{
       position: 'fixed',
       top: '3.5rem',
       left: 0,
@@ -79,7 +79,7 @@ export default function GameHUD({ gameState, timer, emergencyMode }) {
       </div>
 
       {/* Metrics */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', flex: 1, justifyContent: 'center', flexWrap: 'wrap' }}>
+      <div className="game-hud-metrics" style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', flex: 1, justifyContent: 'center', flexWrap: 'wrap' }}>
         {/* Score */}
         <HUDMetric
           label="SCORE"
@@ -122,7 +122,7 @@ export default function GameHUD({ gameState, timer, emergencyMode }) {
       </div>
 
       {/* Progress bars */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: '120px' }}>
+      <div className="game-hud-progress" style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: '120px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2px' }}>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.625rem', color: 'var(--text-muted)', letterSpacing: '0.08em' }}>
             ZONES: {gameState.completedLocations.length}/5

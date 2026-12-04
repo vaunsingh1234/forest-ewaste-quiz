@@ -25,6 +25,7 @@ import UnlockModal from './components/UnlockModal';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import ChibiGuideBot from './components/ChibiGuideBot';
+import { Capacitor } from '@capacitor/core';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState('loading');
@@ -185,6 +186,13 @@ export default function App() {
 
   return (
     <div className="app" style={{ minHeight: '100dvh', background: 'var(--bg-primary)' }}>
+      {!Capacitor.isNativePlatform() && (
+        <div className="rotate-phone-overlay" role="alert" aria-live="polite">
+          <div className="rotate-phone-icon">↻</div>
+          <strong>Rotate your phone</strong>
+          <span>This game is designed for landscape play.</span>
+        </div>
+      )}
       <Navbar
         currentPage={currentPage}
         navigate={navigate}
@@ -203,7 +211,7 @@ export default function App() {
         />
       )}
 
-      <main style={{ paddingTop: inMission ? '8rem' : '4rem' }}>
+      <main className="app-main" style={{ paddingTop: inMission ? '8rem' : '4rem' }}>
         {currentPage === 'home' && (
           <Home
             onStart={handleStartMission}
