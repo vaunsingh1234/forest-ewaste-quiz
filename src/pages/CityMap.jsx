@@ -156,6 +156,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
   const [hoveredLocationId, setHoveredLocationId] = useState(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isPanelCollapsed, setIsPanelCollapsed] = useState(false);
   const [showMobileSheet, setShowMobileSheet] = useState(false);
   const [notice, setNotice] = useState(null);
 
@@ -380,7 +381,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
             PRIMARY VIEW: 3D ISOMETRIC ADVENTURE MAP (Matching Photo 2 in Game Theme)
             ========================================================================= */}
         {viewMode === 'map' && (
-          <div className="city-map-layout" style={{
+          <div className={`city-map-layout${isPanelCollapsed ? ' city-map-panel-collapsed' : ''}`} style={{
             display: 'grid',
             gridTemplateColumns: isExpanded ? '1fr' : 'minmax(0, 1fr) 350px',
             gap: '1.5rem',
@@ -593,7 +594,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
                     const completed = isCompleted(loc);
                     const isSelected = selectedLocationId === loc.id;
                     const isHovered = hoveredLocationId === loc.id;
-                    const showTooltip = isHovered || (isSelected && !hoveredLocationId);
+                    const showTooltip = !isMobile && (isHovered || (isSelected && !hoveredLocationId));
 
                     return (
                       <div
@@ -919,6 +920,15 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
                 flexDirection: 'column',
                 gap: '1.25rem',
               }}>
+                <button
+                  className="city-map-panel-toggle"
+                  onClick={() => setIsPanelCollapsed(value => !value)}
+                  aria-expanded={!isPanelCollapsed}
+                  aria-label={isPanelCollapsed ? 'Expand sector dossier and circuit list' : 'Collapse sector dossier and circuit list'}
+                >
+                  {isPanelCollapsed ? <ChevronRight size={17} /> : <X size={16} />}
+                  <span>{isPanelCollapsed ? 'DETAILS' : 'HIDE PANEL'}</span>
+                </button>
                 {/* Active Sector Dossier Card */}
                 <div style={{
                   background: 'linear-gradient(180deg, rgba(14, 38, 28, 0.95) 0%, rgba(6, 21, 14, 0.98) 100%)',
