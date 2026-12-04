@@ -1,11 +1,13 @@
 import React, { useState, useRef } from 'react';
 import { 
-  Lock, CheckCircle, ChevronRight, MapPin, AlertTriangle, Star, 
+  Lock, CheckCircle, ChevronRight, MapPin, AlertTriangle, Star, X,
   Sparkles, LayoutGrid, Map, Play, Shield, Zap, Compass, Eye, 
   Navigation, Award, RotateCcw, Maximize2, Minimize2, Info
 } from 'lucide-react';
 import { locations } from '../data/locations';
 import { DEFAULT_AVATAR } from '../data/avatars';
+import { useIsMobile } from '../hooks/useIsMobile';
+import { devices, repairLabDevices, sortingItems } from '../data/devices';
 
 const QUEST_METADATA = {
   'tech-district': {
@@ -13,40 +15,30 @@ const QUEST_METADATA = {
     image: '/quests/revealing_secrets.jpg',
     starReward: '+5',
     stars: 4,
-    progressLabel: '6 of 10 inspected',
-    progressPct: 60,
   },
   'residential-block': {
     questTitle: 'Search in the Deep Jungle',
     image: '/quests/glowing_orb.jpg',
     starReward: '+6',
     stars: 3,
-    progressLabel: '3 of 5 decrypts',
-    progressPct: 50,
   },
   'repair-lab': {
     questTitle: 'The Neon-Leaf Workshop',
     image: '/quests/repair_lab.jpg',
     starReward: '+5',
     stars: 5,
-    progressLabel: 'Diagnostic complete',
-    progressPct: 80,
   },
   'scrap-yard': {
     questTitle: 'Hazardous Scrap Dunes',
     image: '/quests/scrap_yard.jpg',
     starReward: '+7',
     stars: 4,
-    progressLabel: '4 of 6 violations',
-    progressPct: 65,
   },
   'recycling-center': {
     questTitle: 'The Circular Core Sanctuary',
     image: '/quests/glowing_orb.jpg',
     starReward: '+8',
     stars: 5,
-    progressLabel: 'Sorting master',
-    progressPct: 100,
   },
 };
 
@@ -121,7 +113,39 @@ const CONDUIT_PATHS = [
   },
 ];
 
+function getProgress(locationId, gameState) {
+  let current = 0;
+  let total = 1;
+  let label = '0 of 1 tasks complete';
+  if (locationId === 'tech-district') {
+    const districtDevices = devices.filter(device => device.location === locationId);
+    total = districtDevices.length + 1;
+    current = districtDevices.filter(device => gameState.inspectedDevices?.includes(device.id)).length;
+    if (gameState.completedPuzzles?.includes('circuit-puzzle')) current += 1;
+    label = `${current} of ${total} tasks complete`;
+  } else if (locationId === 'residential-block') {
+    total = 2;
+    current = ['recycling-code', 'data-wipe'].filter(id => gameState.completedPuzzles?.includes(id)).length;
+    label = `${current} of ${total} puzzles solved`;
+  } else if (locationId === 'repair-lab') {
+    total = repairLabDevices.length;
+    const ids = new Set(repairLabDevices.map(device => device.id));
+    current = new Set((gameState.decisions || []).map(decision => decision.deviceId).filter(id => ids.has(id))).size;
+    label = `${current} of ${total} devices assessed`;
+  } else if (locationId === 'scrap-yard') {
+    total = 5;
+    current = Math.min(total, gameState.hazardsFound || 0);
+    label = `${current} of ${total} hazards found`;
+  } else if (locationId === 'recycling-center') {
+    total = sortingItems.length;
+    current = Math.min(total, gameState.recyclingScore || 0);
+    label = `${current} of ${total} items sorted correctly`;
+  }
+  return { label, pct: total ? Math.round((current / total) * 100) : 0 };
+}
+
 export default function CityMap({ gameState, onLocationSelect, navigate, timer }) {
+  const isMobile = useIsMobile();
   const [viewMode, setViewMode] = useState('map'); // default 'map' (3D Isometric Map)
   const [selectedLocationId, setSelectedLocationId] = useState(() => {
     const firstUnlockedIncomplete = locations.find(
@@ -132,6 +156,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
   const [hoveredLocationId, setHoveredLocationId] = useState(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [isExpanded, setIsExpanded] = useState(false);
+  const [showMobileSheet, setShowMobileSheet] = useState(false);
   const [notice, setNotice] = useState(null);
 
   const mapContainerRef = useRef(null);
@@ -165,7 +190,8 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
 
   const handleWaypointClick = (loc) => {
     setSelectedLocationId(loc.id);
-    if (isUnlocked(loc)) {
+    if (isMobile) setShowMobileSheet(true);
+    if (isUnlocked(loc) && !isMobile) {
       onLocationSelect(loc.id);
     } else {
       setNotice(`Zone "${loc.name}" is locked. Complete preceding sector first!`);
@@ -175,7 +201,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
 
   return (
     <div className="page-enter city-map-page" style={{
-      minHeight: 'calc(100vh - 4rem)',
+      minHeight: 'calc(100dvh - 4rem)',
       padding: '2rem 1.25rem 5rem',
       background: 'radial-gradient(ellipse at top, #133a27 0%, #06150e 85%)',
     }}>
@@ -331,7 +357,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
 
         {/* Temporary Notice Toast */}
         {notice && (
-          <div style={{
+          <div className="city-map-layout" style={{
             marginBottom: '1rem',
             padding: '0.65rem 1rem',
             background: 'rgba(239, 68, 68, 0.15)',
@@ -363,6 +389,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
             
             {/* 3D Isometric Map Stage Container */}
             <div
+              className="city-map-stage"
               style={{
                 background: 'linear-gradient(180deg, rgba(14, 38, 28, 0.95) 0%, rgba(6, 21, 14, 0.98) 100%)',
                 border: '1.5px solid rgba(74, 222, 128, 0.35)',
@@ -410,7 +437,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
                     fontSize: '0.68rem',
                     color: '#64748b',
                   }}>
-                    CLICK TO DEPLOY • HOVER TO INSPECT
+                    {isMobile ? 'TAP TO SELECT • SWIPE TO PAN' : 'CLICK TO DEPLOY • HOVER TO INSPECT'}
                   </span>
                   <button
                     onClick={() => setIsExpanded(!isExpanded)}
@@ -437,8 +464,9 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
 
               {/* The 3D Diorama Stage Viewport */}
               <div
+                className="city-map-viewport"
                 ref={mapContainerRef}
-                onMouseMove={handleMouseMove}
+                onMouseMove={isMobile ? undefined : handleMouseMove}
                 onMouseLeave={handleMouseLeave}
                 style={{
                   position: 'relative',
@@ -453,7 +481,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
                 }}
               >
                 {/* 3D Parallax Canvas Wrapper */}
-                <div style={{
+                <div className="city-map-canvas" style={{
                   position: 'absolute',
                   inset: 0,
                   transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale(1.02)`,
@@ -570,6 +598,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
                     return (
                       <div
                         key={loc.id}
+                        className="city-map-waypoint"
                         style={{
                           position: 'absolute',
                           left: `${coord.x}%`,
@@ -579,8 +608,8 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
                           cursor: unlocked ? 'pointer' : 'not-allowed',
                         }}
                         onClick={() => handleWaypointClick(loc)}
-                        onMouseEnter={() => setHoveredLocationId(loc.id)}
-                        onMouseLeave={() => setHoveredLocationId(null)}
+                        onMouseEnter={() => !isMobile && setHoveredLocationId(loc.id)}
+                        onMouseLeave={() => !isMobile && setHoveredLocationId(null)}
                       >
                         {/* 1. Ground Shadow & Isometric Pulse Ring */}
                         <div style={{
@@ -1164,6 +1193,22 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
                 </div>
               </div>
             )}
+            {isMobile && showMobileSheet && (
+              <section className="city-map-bottom-sheet" aria-label="Selected district">
+                <button className="city-map-sheet-close" aria-label="Close district details" onClick={() => setShowMobileSheet(false)}><X size={18} /></button>
+                <div className="city-map-sheet-heading">
+                  <span className="city-map-sheet-icon">{activeDistrict.icon}</span>
+                  <div>
+                    <div className="city-map-sheet-kicker">ZONE {locations.findIndex(l => l.id === activeDistrict.id) + 1} • {activeUnlocked ? (activeCompleted ? 'CLEARED' : 'ACTIVE') : 'LOCKED'}</div>
+                    <h2>{activeDistrict.name}</h2>
+                  </div>
+                </div>
+                <p>{activeDistrict.missionBrief}</p>
+                <button disabled={!activeUnlocked} onClick={() => activeUnlocked && onLocationSelect(activeDistrict.id)}>
+                  {activeUnlocked ? <><Play size={16} fill="currentColor" /> ENTER DISTRICT</> : <><Lock size={15} /> COMPLETE PRIOR DISTRICT TO UNLOCK</>}
+                </button>
+              </section>
+            )}
           </div>
         )}
 
@@ -1171,9 +1216,9 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
             SECONDARY VIEW: CARDS MODE (Traditional Quest Cards Grid)
             ========================================================================= */}
         {viewMode === 'cards' && (
-          <div style={{
+          <div className="city-map-cards" style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
             gap: '1.75rem',
           }}>
             {locations.map((loc) => {
@@ -1184,9 +1229,8 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
                 image: '/quests/revealing_secrets.jpg',
                 starReward: '+5',
                 stars: 4,
-                progressLabel: '3 of 5 done',
-                progressPct: 60,
               };
+              const progress = getProgress(loc.id, gameState);
 
               return (
                 <div
@@ -1377,7 +1421,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
                           color: '#e2e8f0',
                           fontWeight: 600,
                         }}>
-                          {meta.progressLabel}
+                          {progress.label}
                         </span>
 
                         <div style={{ display: 'flex', gap: '3px' }}>
@@ -1399,7 +1443,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
                         height: '8px',
                       }}>
                         {[...Array(10)].map((_, segIdx) => {
-                          const isActive = segIdx < Math.round((meta.progressPct / 100) * 10);
+                          const isActive = segIdx < Math.round((progress.pct / 100) * 10);
                           return (
                             <div
                               key={segIdx}

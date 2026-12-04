@@ -171,6 +171,7 @@ export default function ScrapYard({ gameState, updateState, onComplete, navigate
                           onClick={() => handleHazardClick(hazard)}
                           style={{ cursor: 'pointer' }}
                         >
+                          <circle r="8" fill="transparent" />
                           {!found && (
                             <circle r="5" fill="rgba(239,68,68,0.2)" stroke="rgba(239,68,68,0.6)" strokeWidth="0.5">
                               <animate attributeName="r" values="4;7;4" dur="1.5s" repeatCount="indefinite"/>

@@ -184,7 +184,7 @@ export default function App() {
   };
 
   return (
-    <div className="app" style={{ minHeight: '100vh', background: 'var(--bg-primary)' }}>
+    <div className="app" style={{ minHeight: '100dvh', background: 'var(--bg-primary)' }}>
       <Navbar
         currentPage={currentPage}
         navigate={navigate}

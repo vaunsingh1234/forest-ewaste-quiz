@@ -665,6 +665,7 @@ const CIRCUIT_COMPONENTS = [
 
 function CircuitPuzzle({ onSolve, onClose, solved }) {
   const [placements, setPlacements] = useState({});
+  const [selectedComponentId, setSelectedComponentId] = useState(null);
   const [dragOver, setDragOver] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const [mistakes, setMistakes] = useState(0);
@@ -673,14 +674,13 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
     e.dataTransfer.setData('componentId', id);
   };
 
-  const handleDrop = (e, zone) => {
-    e.preventDefault();
-    const id = e.dataTransfer.getData('componentId');
+  const handlePlace = (id, zone) => {
     const component = CIRCUIT_COMPONENTS.find(c => c.id === id);
     if (!component) return;
 
     const correct = component.category === zone;
     setPlacements(prev => ({ ...prev, [id]: zone }));
+    setSelectedComponentId(null);
     setDragOver(null);
 
     if (!correct) {
@@ -694,6 +694,12 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
         setFeedback({ correct: true, msg: 'All components correctly sorted! Clue unlocked.' });
       }
     }
+  };
+
+  const handleDrop = (e, zone) => {
+    e.preventDefault();
+    const id = e.dataTransfer?.getData('componentId') || selectedComponentId;
+    if (id) handlePlace(id, zone);
   };
 
   const unplaced = CIRCUIT_COMPONENTS.filter(c => !placements[c.id]);
@@ -739,6 +745,7 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
                 key={comp.id}
                 draggable
                 onDragStart={e => handleDragStart(e, comp.id)}
+                onClick={() => setSelectedComponentId(selectedComponentId === comp.id ? null : comp.id)}
                 className="draggable"
                 style={{
                   display: 'flex',
@@ -746,7 +753,7 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
                   gap: '0.625rem',
                   padding: '0.625rem 1rem',
                   background: 'rgba(255,255,255,0.05)',
-                  border: '1px solid var(--border-card)',
+                  border: selectedComponentId === comp.id ? '2px solid var(--accent-green)' : '1px solid var(--border-card)',
                   borderRadius: 'var(--radius-md)',
                   cursor: 'grab',
                   userSelect: 'none',
@@ -784,6 +791,7 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
                 minHeight: '160px',
                 transition: 'all 0.15s',
               }}
+              onClick={() => selectedComponentId && handlePlace(selectedComponentId, zone)}
             >
               <h3 style={{
                 fontFamily: 'var(--font-mono)',
@@ -816,7 +824,7 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
                 })}
                 {zoneItems.length === 0 && (
                   <div style={{ color: 'var(--text-muted)', fontSize: '0.8125rem', fontStyle: 'italic' }}>
-                    Drop components here
+                    {selectedComponentId ? 'Tap here to place the selected component' : 'Drop components here or tap a component, then this zone'}
                   </div>
                 )}
               </div>

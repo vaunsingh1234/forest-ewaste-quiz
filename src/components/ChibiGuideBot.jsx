@@ -86,7 +86,9 @@ export default function ChibiGuideBot({
   navigate,
   customHint,
 }) {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(() =>
+    typeof window === 'undefined' || !window.matchMedia('(max-width: 768px)').matches
+  );
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speechMuted, setSpeechMuted] = useState(false);
   const [activeTab, setActiveTab] = useState('guide'); // 'guide' | 'hint' | 'grade' | 'facts'
@@ -472,6 +474,7 @@ export default function ChibiGuideBot({
           )}
 
           <button
+            className="chibi-avatar-trigger"
             onClick={() => {
               playGuideChime('pop');
               setIsExpanded(!isExpanded);
