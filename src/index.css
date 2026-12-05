@@ -1480,6 +1480,21 @@ button:active:not(:disabled), .btn:active:not(:disabled) {
 }
 .reduce-effects .ambient-particles { display: none !important; }
 .reduce-effects .btn-primary { animation: none !important; }
+.reduce-effects .card,
+.reduce-effects .city-map-stage,
+.reduce-effects .city-map-sidebar > div,
+.reduce-effects .avatar-inventory-pane,
+.reduce-effects .avatar-pedestal,
+.reduce-effects .briefing-terminal-panel,
+.reduce-effects .briefing-officer-card,
+.reduce-effects .tech-district-workspace > div,
+.reduce-effects .repair-lab-workspace > div,
+.reduce-effects .scrap-yard-workspace > div,
+.reduce-effects .recycling-sort-workspace > div {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 6px 16px rgba(0,0,0,.24);
+}
 @media (prefers-reduced-motion: reduce) {
   .ambient-particles { display: none; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
