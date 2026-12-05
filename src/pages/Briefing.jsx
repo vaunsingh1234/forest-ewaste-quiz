@@ -19,8 +19,10 @@ const BRIEFING_LINES = [
 ];
 
 import { DEFAULT_AVATAR } from '../data/avatars';
+import { useTilt } from '../hooks/useTilt';
 
 export default function Briefing({ onAccept, playerName, gameState }) {
+  const tilt = useTilt();
   const currentAvatar = (gameState && gameState.avatar) || DEFAULT_AVATAR;
   const [displayedLines, setDisplayedLines] = useState([]);
   const [showAccept, setShowAccept] = useState(false);
@@ -59,6 +61,10 @@ export default function Briefing({ onAccept, playerName, gameState }) {
       alignItems: 'center',
       justifyContent: 'center',
       padding: '2rem',
+      position: 'relative',
+      isolation: 'isolate',
+      '--tilt-x': `${tilt.x * 4}px`,
+      '--tilt-y': `${tilt.y * 4}px`,
     }}>
       <div className="briefing-shell" style={{ maxWidth: '640px', width: '100%' }}>
         {/* Officer badge */}
@@ -72,6 +78,8 @@ export default function Briefing({ onAccept, playerName, gameState }) {
           border: '1.5px solid rgba(0,214,143,0.3)',
           borderRadius: 'var(--radius-xl)',
           boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
+          transform: `perspective(900px) rotateY(${tilt.x * 1.25}deg) rotateX(${-tilt.y * 0.8}deg) translate3d(${tilt.x * 10}px, ${tilt.y * 8}px, 0)`,
+          transition: 'transform 180ms ease-out',
         }}>
           <div style={{
             width: '48px',
@@ -111,6 +119,8 @@ export default function Briefing({ onAccept, playerName, gameState }) {
           marginBottom: '1.5rem',
           position: 'relative',
           overflow: 'hidden',
+          transform: `perspective(900px) rotateY(${tilt.x * -1}deg) rotateX(${tilt.y * 0.65}deg) translate3d(${tilt.x * 4}px, ${tilt.y * 4}px, 0)`,
+          transition: 'transform 180ms ease-out',
         }}>
           {/* Scanline effect */}
           <div style={{

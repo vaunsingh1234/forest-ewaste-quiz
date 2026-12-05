@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { 
   Lock, CheckCircle, ChevronRight, MapPin, AlertTriangle, Star, X,
   Sparkles, LayoutGrid, Map, Play, Shield, Zap, Compass, Eye, 
@@ -8,6 +8,7 @@ import { locations } from '../data/locations';
 import { DEFAULT_AVATAR } from '../data/avatars';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { devices, repairLabDevices, sortingItems } from '../data/devices';
+import { useTilt } from '../hooks/useTilt';
 
 const QUEST_METADATA = {
   'tech-district': {
@@ -146,6 +147,7 @@ function getProgress(locationId, gameState) {
 
 export default function CityMap({ gameState, onLocationSelect, navigate, timer }) {
   const isMobile = useIsMobile();
+  const tilt = useTilt();
   const [viewMode, setViewMode] = useState('map'); // default 'map' (3D Isometric Map)
   const [selectedLocationId, setSelectedLocationId] = useState(() => {
     const firstUnlockedIncomplete = locations.find(
@@ -154,13 +156,11 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
     return firstUnlockedIncomplete ? firstUnlockedIncomplete.id : 'tech-district';
   });
   const [hoveredLocationId, setHoveredLocationId] = useState(null);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [isExpanded, setIsExpanded] = useState(false);
   const [isPanelCollapsed, setIsPanelCollapsed] = useState(false);
   const [showMobileSheet, setShowMobileSheet] = useState(false);
   const [notice, setNotice] = useState(null);
 
-  const mapContainerRef = useRef(null);
   const currentAvatar = gameState.avatar || DEFAULT_AVATAR;
 
   const isUnlocked = (loc) => gameState.unlockedLocations.includes(loc.id);
@@ -172,22 +172,6 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
   const activeCompleted = isCompleted(activeDistrict);
 
   const completedCount = locations.filter(l => isCompleted(l)).length;
-
-  const handleMouseMove = (e) => {
-    if (!mapContainerRef.current) return;
-    const rect = mapContainerRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({
-      x: -(y * 5).toFixed(2),
-      y: (x * 6).toFixed(2),
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setTilt({ x: 0, y: 0 });
-    setHoveredLocationId(null);
-  };
 
   const handleWaypointClick = (loc) => {
     setSelectedLocationId(loc.id);
@@ -204,7 +188,10 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
     <div className="page-enter city-map-page" style={{
       minHeight: 'calc(100dvh - 4rem)',
       padding: '2rem 1.25rem 5rem',
-      background: 'radial-gradient(ellipse at top, #133a27 0%, #06150e 85%)',
+      '--tilt-x': `${tilt.x * 4}px`,
+      '--tilt-y': `${tilt.y * 4}px`,
+      position: 'relative',
+      isolation: 'isolate',
     }}>
       <div className="container" style={{ maxWidth: isExpanded ? '1440px' : '1240px', transition: 'max-width 0.3s ease' }}>
         
@@ -466,9 +453,6 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
               {/* The 3D Diorama Stage Viewport */}
               <div
                 className="city-map-viewport"
-                ref={mapContainerRef}
-                onMouseMove={isMobile ? undefined : handleMouseMove}
-                onMouseLeave={handleMouseLeave}
                 style={{
                   position: 'relative',
                   width: '100%',
@@ -485,7 +469,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
                 <div className="city-map-canvas" style={{
                   position: 'absolute',
                   inset: 0,
-                  transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale(1.02)`,
+                  transform: `rotateX(${tilt.y * 1.5}deg) rotateY(${tilt.x * 2}deg) translate3d(${tilt.x * 4}px, ${tilt.y * 4}px, 0) scale(1.02)`,
                   transition: 'transform 0.18s ease-out',
                   transformStyle: 'preserve-3d',
                 }}>
@@ -919,6 +903,9 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer }
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '1.25rem',
+                transform: `perspective(1100px) rotateY(${tilt.x * 1.1}deg) rotateX(${-tilt.y * 0.6}deg)`,
+                transformOrigin: 'left center',
+                transition: 'transform 180ms ease-out',
               }}>
                 <button
                   className="city-map-panel-toggle"

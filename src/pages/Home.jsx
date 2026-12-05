@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Play, BookOpen, Info, Sparkles, Volume2, Shield, Leaf, Trees, BatteryCharging, ArrowRight, Check } from 'lucide-react';
 import { GUIDE_CHARACTERS } from '../data/gradeData';
 import { playGuideChime, speakGuideText } from '../utils/audio';
+import { useTilt } from '../hooks/useTilt';
 
 const SUGGESTED_CADET_NAMES = [
   'Cyber-Ranger',
@@ -17,6 +18,7 @@ export default function Home({ onStart, gameState, navigate, updateState }) {
   const [playerName, setPlayerName] = useState(gameState.playerName || '');
   const [crtClicks, setCrtClicks] = useState(0);
   const [isHopping, setIsHopping] = useState(false);
+  const tilt = useTilt();
 
   const guideChar = GUIDE_CHARACTERS[0]; // Pip the Explorer Frog
 
@@ -62,10 +64,8 @@ export default function Home({ onStart, gameState, navigate, updateState }) {
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '3.6rem 1.5rem 0.8rem',
-        backgroundImage: `radial-gradient(ellipse at center, rgba(5, 19, 11, 0.45) 0%, rgba(4, 14, 8, 0.88) 100%), url('/assets/forest_hero_bg.jpg')`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center center',
-        backgroundRepeat: 'no-repeat',
+        '--tilt-x': `${tilt.x * 4}px`,
+        '--tilt-y': `${tilt.y * 4}px`,
         overflow: 'hidden',
       }}>
         
@@ -133,7 +133,7 @@ export default function Home({ onStart, gameState, navigate, updateState }) {
         </div>
 
         {/* MAIN HERO CONTENT: Title, Subtitle, and LIVING CHIBI CHARACTER */}
-        <div className="container" style={{ position: 'relative', zIndex: 2, maxWidth: '1200px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+        <div className="container" style={{ position: 'relative', zIndex: 2, maxWidth: '1200px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', transform: `translate3d(${tilt.x * 10}px, ${tilt.y * 10}px, 0)`, transition: 'transform 180ms ease-out' }}>
           
           <div style={{
             display: 'grid',
@@ -392,6 +392,8 @@ export default function Home({ onStart, gameState, navigate, updateState }) {
                   position: 'relative',
                   width: '260px',
                   height: '260px',
+                  transform: `translate3d(${tilt.x * 18}px, ${tilt.y * 18}px, 0)`,
+                  transition: 'transform 180ms ease-out',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
