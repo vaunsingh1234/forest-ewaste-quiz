@@ -761,6 +761,7 @@ h1, h2, h3, h4, h5, h6 {
 .city-map-panel-toggle { display: none; }
 @media screen and (orientation: landscape) and (max-width: 1100px) and (max-height: 600px) {
   html, body, #root, .app { width: 100%; height: 100%; min-height: 0 !important; overflow: hidden !important; }
+  body, #root, .app { height: 100%; }
   .app-navbar { height: 40px !important; padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)) !important; }
   .app-navbar > div:first-child { gap: 8px !important; }
   .app-navbar > div:first-child > button:last-child span:nth-last-child(-n+2) { display: none; }
@@ -778,12 +779,17 @@ h1, h2, h3, h4, h5, h6 {
   .game-hud-metrics > div > div:first-child { display: none !important; }
   .game-hud-metrics > div > div:last-child { font-size: .72rem !important; }
   .game-hud-progress { min-width: 72px !important; max-width: 90px; }
-  .app-main { height: 100dvh; min-height: 0; overflow: hidden; padding: 40px 0 0 !important; }
+  .app-main {
+    height: 100dvh; min-height: 0; box-sizing: border-box;
+    overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain; touch-action: pan-y;
+    padding: 40px 0 0 !important;
+  }
   .app:has(.game-hud) > .app-main { padding-top: 76px !important; }
 
-  .page-enter { width: 100%; height: calc(100dvh - 40px); min-height: 0 !important; max-height: calc(100dvh - 40px); padding: 4px 10px !important; overflow: hidden !important; }
-  .app:has(.game-hud) .page-enter { height: calc(100dvh - 76px); max-height: calc(100dvh - 76px); }
-  .page-enter > .container { display: flex; flex-direction: column; width: 100%; max-width: none; height: 100%; min-height: 0; padding: 0 !important; overflow: hidden; }
+  .page-enter { width: 100%; height: auto; min-height: calc(100dvh - 40px) !important; max-height: none; padding: 8px 10px 16px !important; overflow: visible !important; touch-action: pan-y; }
+  .app:has(.game-hud) .page-enter { min-height: calc(100dvh - 76px) !important; }
+  .page-enter > .container { display: flex; flex-direction: column; width: 100%; max-width: none; height: auto; min-height: 0; padding: 0 !important; overflow: visible; }
   .page-enter > .container > div:first-child { flex: 0 0 auto; gap: 8px !important; margin-bottom: 4px !important; min-height: 30px; }
   .page-enter > .container > div:first-child h1 { font-size: .9rem !important; line-height: 1.1 !important; }
   .page-enter > .container > div:first-child .badge { padding: 2px 6px !important; font-size: .58rem !important; }
@@ -889,6 +895,53 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Keep the home hero inside the short landscape viewport used by phones. */
 @media screen and (orientation: landscape) and (max-height: 480px) {
+  .avatar-studio-page {
+    min-height: calc(100dvh - 40px) !important; height: auto !important; max-height: none !important;
+    overflow: visible !important; padding: 6px 10px 64px !important;
+  }
+  .avatar-studio-container { width: 100%; max-width: none !important; min-height: 0; margin: 0 auto; }
+  .avatar-studio-header { align-items: center !important; flex-wrap: nowrap !important; gap: 8px !important; margin: 0 0 6px !important; }
+  .avatar-studio-header > div:first-child { min-width: 0; }
+  .avatar-studio-header > div:first-child > div:first-child { margin: 0 0 2px !important; padding: 1px 7px !important; font-size: .52rem !important; }
+  .avatar-studio-header h1 { font-size: .8rem !important; line-height: 1.1 !important; white-space: nowrap; }
+  .avatar-studio-header p { margin: 2px 0 0 !important; font-size: .57rem !important; line-height: 1.15 !important; }
+  .avatar-action-bar {
+    position: fixed; z-index: 120; left: 0; right: 0; bottom: 0;
+    justify-content: center; align-items: center; gap: 8px !important;
+    min-height: 56px; padding: 5px max(8px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    border-top: 1px solid rgba(74,222,128,.25); background: rgba(6,21,14,.97); backdrop-filter: blur(12px);
+  }
+  .avatar-action-bar button { min-height: 44px !important; padding: 4px 10px !important; border-radius: 11px !important; font-size: .62rem !important; white-space: nowrap; }
+  .avatar-studio-page .avatar-grid-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-template-areas: "preview inventory"; gap: 8px !important;
+    width: 100%; height: calc(100dvh - 164px); min-height: 180px; align-items: stretch !important;
+  }
+  .avatar-inventory-pane {
+    grid-area: inventory; min-width: 0; min-height: 0; height: 100%; gap: 5px !important;
+    overflow: hidden; padding: 8px !important; border-radius: 14px !important;
+  }
+  .avatar-inventory-pane > div:first-child { flex: 0 0 auto; }
+  .avatar-inventory-pane > div:first-child > div:first-child > div:first-child { font-size: .5rem !important; }
+  .avatar-inventory-pane > div:first-child > div:first-child > div:last-child { font-size: .74rem !important; line-height: 1.1; }
+  .avatar-inventory-pane > div:first-child > div:last-child { padding: 2px 6px !important; font-size: .58rem !important; }
+  .avatar-inventory-grid {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; padding: 2px;
+  }
+  .avatar-inventory-grid button { min-width: 44px; min-height: 44px; aspect-ratio: 1; border-radius: 12px !important; padding: 5px !important; }
+  .avatar-inventory-grid button > div:last-child { font-size: .55rem !important; }
+  .avatar-preview-pane { grid-area: preview; min-width: 0; min-height: 0; height: 100%; gap: 0 !important; }
+  .avatar-pedestal { height: 100%; min-height: 0 !important; border-radius: 14px !important; }
+  .avatar-pedestal > div:nth-child(4) { padding: 6px !important; }
+  .avatar-pedestal > div:nth-child(4) > div:first-child > span { font-size: .55rem !important; }
+  .avatar-pedestal > div:nth-child(5) { padding: 8px !important; gap: 4px !important; }
+  .avatar-pedestal > div:nth-child(5) > div:first-child { align-items: center !important; gap: 4px !important; }
+  .avatar-pedestal > div:nth-child(5) > div:first-child > div:first-child > div:first-child { font-size: .5rem !important; }
+  .avatar-pedestal > div:nth-child(5) > div:first-child > div:first-child > div:last-child { font-size: .85rem !important; }
+  .avatar-pedestal > div:nth-child(5) > div:first-child > div:last-child > div { padding: 4px 6px !important; }
+
   .forest-home-page { height: calc(100dvh - 40px); min-height: 0 !important; overflow: hidden; }
   .forest-home-page > section {
     height: 100%; min-height: 0 !important; max-height: 100%;

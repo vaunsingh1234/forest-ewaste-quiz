@@ -85,9 +85,9 @@ export default function AvatarSelect({ gameState, updateAvatar, onProceed, navig
       padding: '1.5rem 1rem 4rem',
       background: 'radial-gradient(ellipse at top, #133a27 0%, #06150e 85%)',
     }}>
-      <div className="container" style={{ maxWidth: '1200px' }}>
+      <div className="container avatar-studio-container" style={{ maxWidth: '1200px' }}>
         {/* Studio Top Header */}
-        <div style={{
+        <div className="avatar-studio-header" style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -136,7 +136,7 @@ export default function AvatarSelect({ gameState, updateAvatar, onProceed, navig
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <div className="avatar-action-bar" style={{ display: 'flex', gap: '0.75rem' }}>
             <button
               onClick={handleRandomize}
               className="btn btn-secondary"
@@ -186,8 +186,8 @@ export default function AvatarSelect({ gameState, updateAvatar, onProceed, navig
           alignItems: 'stretch',
         }} className="avatar-grid-layout">
           
-          {/* Left Column: Gear Inventory Grid */}
-          <div style={{
+          {/* Wardrobe item list */}
+          <div className="avatar-inventory-pane" style={{
             background: 'linear-gradient(180deg, rgba(16, 44, 30, 0.95) 0%, rgba(9, 26, 18, 0.98) 100%)',
             border: '1.5px solid rgba(74, 222, 128, 0.25)',
             borderRadius: '26px',
@@ -230,7 +230,7 @@ export default function AvatarSelect({ gameState, updateAvatar, onProceed, navig
             </div>
 
             {/* Inventory Grid: 2 columns, exactly like reference image */}
-            <div style={{
+            <div className="avatar-inventory-grid" style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(2, 1fr)',
               gap: '1rem',
@@ -325,14 +325,14 @@ export default function AvatarSelect({ gameState, updateAvatar, onProceed, navig
             </div>
           </div>
 
-          {/* Right Column: 3D Character Podium Stage */}
-          <div style={{
+          {/* Sanctuary pedestal preview */}
+          <div className="avatar-preview-pane" style={{
             display: 'flex',
             flexDirection: 'column',
             gap: '1.25rem',
           }}>
             {/* Pedestal Stage Banner */}
-            <div style={{
+            <div className="avatar-pedestal" style={{
               flex: 1,
               minHeight: '440px',
               position: 'relative',
