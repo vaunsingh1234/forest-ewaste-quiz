@@ -16,11 +16,11 @@ const SUGGESTED_CADET_NAMES = [
   'Terra-Guard'
 ];
 
-export default function Home({ onStart, gameState, navigate, updateState }) {
+export default function Home({ onStart, gameState, navigate, updateState, reduceEffects = false }) {
   const [playerName, setPlayerName] = useState(gameState.playerName || '');
   const [crtClicks, setCrtClicks] = useState(0);
   const [isHopping, setIsHopping] = useState(false);
-  const tilt = useTilt();
+  const tilt = useTilt({ enabled: !reduceEffects });
 
   const guideChar = GUIDE_CHARACTERS[0]; // Pip the Explorer Frog
 
@@ -138,7 +138,7 @@ export default function Home({ onStart, gameState, navigate, updateState }) {
         <div className="container" style={{ position: 'relative', zIndex: 2, maxWidth: '1200px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', transform: `translate3d(${tilt.x * 10}px, ${tilt.y * 10}px, 0)`, transition: 'transform 180ms ease-out' }}>
           <div className="home-3d-emblem" aria-hidden="true">
             <Suspense fallback={<div className="scene-css-fallback">🌿</div>}>
-              <HomeScene3D tilt={tilt} />
+              {!reduceEffects && <HomeScene3D tilt={tilt} />}
             </Suspense>
           </div>
           

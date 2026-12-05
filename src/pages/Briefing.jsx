@@ -23,8 +23,8 @@ import { useTilt } from '../hooks/useTilt';
 
 const BriefingScene3D = lazy(() => import('../components/visuals/BriefingScene3D'));
 
-export default function Briefing({ onAccept, playerName, gameState }) {
-  const tilt = useTilt();
+export default function Briefing({ onAccept, playerName, gameState, reduceEffects = false }) {
+  const tilt = useTilt({ enabled: !reduceEffects });
   const currentAvatar = (gameState && gameState.avatar) || DEFAULT_AVATAR;
   const [displayedLines, setDisplayedLines] = useState([]);
   const [showAccept, setShowAccept] = useState(false);
@@ -85,7 +85,7 @@ export default function Briefing({ onAccept, playerName, gameState }) {
         }}>
           <div className="briefing-scene-3d" aria-hidden="true">
             <Suspense fallback={<div className="scene-css-fallback">♻️</div>}>
-              <BriefingScene3D tilt={tilt} />
+              {!reduceEffects && <BriefingScene3D tilt={tilt} />}
             </Suspense>
           </div>
           <div style={{

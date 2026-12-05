@@ -12,7 +12,7 @@ const NAV_ITEMS = [
   { id: 'leaderboard', label: 'LEADERBOARD', icon: Trophy },
 ];
 
-export default function Navbar({ currentPage, navigate, gameState, inMission, onReset, presentationMode, onTogglePresentation }) {
+export default function Navbar({ currentPage, navigate, gameState, inMission, onReset, presentationMode, onTogglePresentation, reduceEffects, onToggleReduceEffects }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   if (presentationMode) {
@@ -299,6 +299,21 @@ export default function Navbar({ currentPage, navigate, gameState, inMission, on
               </button>
             );
           })}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={reduceEffects}
+            onClick={onToggleReduceEffects}
+            style={{
+              width: '100%', background: 'rgba(74,222,128,.08)', border: '1px solid rgba(74,222,128,.2)',
+              cursor: 'pointer', padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', display: 'flex',
+              alignItems: 'center', justifyContent: 'space-between', fontFamily: 'var(--font-mono)',
+              fontSize: '0.8125rem', color: 'var(--text-primary)', textAlign: 'left', marginTop: '0.35rem',
+            }}
+          >
+            <span><Sparkles size={16} style={{ verticalAlign: 'middle', marginRight: '0.75rem' }} />Reduce effects</span>
+            <span>{reduceEffects ? 'ON' : 'OFF'}</span>
+          </button>
         </div>
       )}
 

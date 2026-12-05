@@ -1478,6 +1478,8 @@ button:active:not(:disabled), .btn:active:not(:disabled) {
   15% { opacity: 1; }
   to { opacity: 0; transform: rotate(calc(var(--spark) * 25deg)) translateY(calc(-35px - var(--spark) * 2px)) scale(1); }
 }
+.reduce-effects .ambient-particles { display: none !important; }
+.reduce-effects .btn-primary { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .ambient-particles { display: none; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

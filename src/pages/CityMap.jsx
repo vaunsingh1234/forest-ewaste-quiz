@@ -145,9 +145,9 @@ function getProgress(locationId, gameState) {
   return { label, pct: total ? Math.round((current / total) * 100) : 0 };
 }
 
-export default function CityMap({ gameState, onLocationSelect, navigate, timer }) {
+export default function CityMap({ gameState, onLocationSelect, navigate, timer, reduceEffects = false }) {
   const isMobile = useIsMobile();
-  const tilt = useTilt();
+  const tilt = useTilt({ enabled: !reduceEffects });
   const [viewMode, setViewMode] = useState('map'); // default 'map' (3D Isometric Map)
   const [selectedLocationId, setSelectedLocationId] = useState(() => {
     const firstUnlockedIncomplete = locations.find(

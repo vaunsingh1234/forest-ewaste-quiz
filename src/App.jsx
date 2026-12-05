@@ -47,6 +47,12 @@ function PageInteractionMotion({ children }) {
 export default function App() {
   const [currentPage, setCurrentPage] = useState('loading');
   const [isLoaded, setIsLoaded] = useState(false);
+  const [reduceEffects, setReduceEffects] = useState(() => {
+    const saved = window.localStorage.getItem('ewaste-reduce-effects');
+    const systemPrefers = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lowCore = (navigator.hardwareConcurrency || 8) <= 4;
+    return saved === null ? (systemPrefers || lowCore) : saved === 'true';
+  });
   const {
     gameState,
     newAchievements,
@@ -205,8 +211,8 @@ export default function App() {
   };
 
   return (
-    <div className="app" style={{ minHeight: '100dvh', background: 'var(--bg-primary)' }}>
-      <AmbientParticles />
+    <div className={`app${reduceEffects ? ' reduce-effects' : ''}`} style={{ minHeight: '100dvh', background: 'var(--bg-primary)' }}>
+      <AmbientParticles enabled={!reduceEffects} />
       {!Capacitor.isNativePlatform() && (
         <div className="rotate-phone-overlay" role="alert" aria-live="polite">
           <div className="rotate-phone-icon">↻</div>
@@ -222,6 +228,12 @@ export default function App() {
         onReset={handleResetGame}
         presentationMode={gameState.presentationMode}
         onTogglePresentation={() => updateState(prev => ({ ...prev, presentationMode: !prev.presentationMode }))}
+        reduceEffects={reduceEffects}
+        onToggleReduceEffects={() => setReduceEffects(value => {
+          const next = !value;
+          window.localStorage.setItem('ewaste-reduce-effects', String(next));
+          return next;
+        })}
       />
 
       {inMission && !gameState.presentationMode && (
@@ -250,6 +262,7 @@ export default function App() {
             gameState={gameState}
             navigate={navigate}
             updateState={updateState}
+            reduceEffects={reduceEffects}
           />
         )}
         {currentPage === 'avatar_select' && (
@@ -265,7 +278,7 @@ export default function App() {
           />
         )}
         {currentPage === 'briefing' && (
-          <Briefing onAccept={handleAcceptMission} playerName={gameState.playerName} gameState={gameState} />
+          <Briefing onAccept={handleAcceptMission} playerName={gameState.playerName} gameState={gameState} reduceEffects={reduceEffects} />
         )}
         {currentPage === 'map' && (
           <CityMap
@@ -273,6 +286,7 @@ export default function App() {
             onLocationSelect={handleLocationSelect}
             navigate={navigate}
             timer={timer}
+            reduceEffects={reduceEffects}
           />
         )}
         {currentPage === 'tech_district' && (
