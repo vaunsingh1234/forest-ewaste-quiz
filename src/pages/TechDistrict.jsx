@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, X, AlertTriangle, CheckCircle, Zap } from 'lucide-react';
 import { devices } from '../data/devices';
+import { successHaptic, warningHaptic } from '../utils/haptics';
 
 const DECISION_LABELS = {
   repair: { label: 'REPAIR', color: 'var(--accent-green)', desc: 'Fix and continue using' },
@@ -29,6 +30,7 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
 
   const handleDecision = (choice) => {
     const result = selectedDevice.decisions[choice];
+    (result.correct ? successHaptic : warningHaptic)();
     recordDecision(
       selectedDevice.id,
       choice,
@@ -684,10 +686,12 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
     setDragOver(null);
 
     if (!correct) {
+      warningHaptic();
       setMistakes(prev => prev + 1);
       setFeedback({ correct: false, msg: `Hint: ${component.reason}` });
       setTimeout(() => setFeedback(null), 2500);
     } else {
+      successHaptic();
       const newPlacements = { ...placements, [id]: zone };
       const allCorrect = CIRCUIT_COMPONENTS.every(c => newPlacements[c.id] === c.category);
       if (allCorrect) {

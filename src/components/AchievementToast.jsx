@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { rarityColors } from '../data/achievements';
+import { successHaptic } from '../utils/haptics';
 
 export default function AchievementToast({ achievements }) {
   const [visible, setVisible] = useState([]);
 
   useEffect(() => {
     if (achievements && achievements.length > 0) {
+      successHaptic();
       setVisible(achievements);
       const timer = setTimeout(() => setVisible([]), 4500);
       return () => clearTimeout(timer);

@@ -28,12 +28,17 @@ import ChibiGuideBot from './components/ChibiGuideBot';
 import { Capacitor } from '@capacitor/core';
 import { AnimatePresence, MotionConfig, motion, useAnimate } from 'framer-motion';
 import AmbientParticles from './components/AmbientParticles';
+import VisualBurst from './components/VisualBurst';
+import { successHaptic, tapHaptic } from './utils/haptics';
 
 function PageInteractionMotion({ children }) {
   const [scope, animate] = useAnimate();
   const animatePressedButton = (event) => {
     const button = event.target.closest('button:not(:disabled)');
-    if (button) animate(button, { scale: [1, 0.96, 1] }, { duration: 0.24, ease: 'easeOut' });
+    if (button) {
+      tapHaptic();
+      animate(button, { scale: [1, 0.96, 1] }, { duration: 0.24, ease: 'easeOut' });
+    }
   };
 
   return <div ref={scope} className="page-interaction-motion" onPointerDownCapture={animatePressedButton}>{children}</div>;
@@ -122,6 +127,7 @@ export default function App() {
   };
 
   const [unlockedModalLevel, setUnlockedModalLevel] = useState(null);
+  const [celebrationKey, setCelebrationKey] = useState(0);
 
   const handleLocationSelect = (locationId) => {
     if (!gameState.unlockedLocations.includes(locationId)) return;
@@ -129,6 +135,8 @@ export default function App() {
   };
 
   const handleLocationComplete = (locationId, nextLocationId, bonusScore) => {
+    successHaptic();
+    setCelebrationKey(value => value + 1);
     completeLocation(locationId);
 
     if (bonusScore) {
@@ -369,6 +377,7 @@ export default function App() {
       </main>
 
       <AchievementToast achievements={newAchievements} />
+      {celebrationKey > 0 && <VisualBurst id={celebrationKey} />}
       {unlockedModalLevel && (
         <UnlockModal
           level={unlockedModalLevel}

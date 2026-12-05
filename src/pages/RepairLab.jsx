@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, CheckCircle, AlertCircle } from 'lucide-react';
 import { repairLabDevices } from '../data/devices';
+import { successHaptic, warningHaptic } from '../utils/haptics';
 
 const DEVICE_INSPECTION_DATA = {
   'repair-phone': {
@@ -79,6 +80,7 @@ export default function RepairLab({ gameState, recordDecision, onComplete, navig
     else if (choiceKey === 'option-d') internalChoice = 'recycle';
 
     const isRepair = internalChoice === 'repair';
+    (isRepair ? successHaptic : warningHaptic)();
     const impact = isRepair ? device.ecoRepair : device.ecoReplace;
     const feedback = isRepair ? device.repairFeedback : device.replaceFeedback;
 

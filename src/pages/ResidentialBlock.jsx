@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { successHaptic, warningHaptic } from '../utils/haptics';
 import { ChevronLeft, ChevronRight, Shield, AlertTriangle } from 'lucide-react';
 
 // Puzzle 2: Recycling Code Breaker
@@ -213,6 +214,7 @@ function RecyclingCodePuzzle({ onSolve, onBack, solved }) {
 
   const handleSubmit = () => {
     if (!selectedRoute) return;
+    (selectedRoute === 'battery-center' ? successHaptic : warningHaptic)();
     setAnswered(true);
   };
 
@@ -410,6 +412,7 @@ function DataSecurityPuzzle({ onSolve, onBack, solved }) {
   ];
 
   const handleSubmit = () => {
+    (selectedAction === 'wipe' ? successHaptic : warningHaptic)();
     setAnswered(true);
   };
 
