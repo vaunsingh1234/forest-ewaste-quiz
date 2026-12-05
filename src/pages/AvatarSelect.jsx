@@ -229,7 +229,7 @@ export default function AvatarSelect({ gameState, updateAvatar, onProceed, navig
               </div>
             </div>
 
-            {/* Inventory Grid: 2 columns, exactly like reference image */}
+            {/* Inventory grid */}
             <div className="avatar-inventory-grid" style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(2, 1fr)',
@@ -243,7 +243,6 @@ export default function AvatarSelect({ gameState, updateAvatar, onProceed, navig
                     onClick={() => handleSelectHeadgear(item)}
                     style={{
                       position: 'relative',
-                      aspectRatio: '1',
                       borderRadius: '20px',
                       background: isSelected
                         ? 'linear-gradient(145deg, #182d54 0%, #0d1b33 100%)'
@@ -286,7 +285,7 @@ export default function AvatarSelect({ gameState, updateAvatar, onProceed, navig
                     )}
 
                     {/* Headgear item icon */}
-                    <div style={{
+                    <div className="avatar-item-icon" style={{
                       width: '72%',
                       height: '72%',
                       display: 'flex',
@@ -305,7 +304,7 @@ export default function AvatarSelect({ gameState, updateAvatar, onProceed, navig
                       />
                     </div>
 
-                    <div style={{
+                    <div className="avatar-item-name" style={{
                       fontFamily: 'var(--font-mono)',
                       fontSize: '0.6875rem',
                       color: isSelected ? '#facc15' : '#94a3b8',
@@ -317,8 +316,9 @@ export default function AvatarSelect({ gameState, updateAvatar, onProceed, navig
                       textOverflow: 'ellipsis',
                       maxWidth: '90%',
                     }}>
-                      {item.name.split(' ')[0]}
+                      {item.name}
                     </div>
+                    <div className="avatar-item-bonus">{item.bonus}</div>
                   </button>
                 );
               })}
