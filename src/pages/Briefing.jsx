@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { ChevronRight, FastForward } from 'lucide-react';
 
 const BRIEFING_LINES = [
@@ -20,6 +20,8 @@ const BRIEFING_LINES = [
 
 import { DEFAULT_AVATAR } from '../data/avatars';
 import { useTilt } from '../hooks/useTilt';
+
+const BriefingScene3D = lazy(() => import('../components/visuals/BriefingScene3D'));
 
 export default function Briefing({ onAccept, playerName, gameState }) {
   const tilt = useTilt();
@@ -81,6 +83,11 @@ export default function Briefing({ onAccept, playerName, gameState }) {
           transform: `perspective(900px) rotateY(${tilt.x * 1.25}deg) rotateX(${-tilt.y * 0.8}deg) translate3d(${tilt.x * 10}px, ${tilt.y * 8}px, 0)`,
           transition: 'transform 180ms ease-out',
         }}>
+          <div className="briefing-scene-3d" aria-hidden="true">
+            <Suspense fallback={<div className="scene-css-fallback">♻️</div>}>
+              <BriefingScene3D tilt={tilt} />
+            </Suspense>
+          </div>
           <div style={{
             width: '48px',
             height: '48px',

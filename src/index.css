@@ -895,6 +895,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Keep the home hero inside the short landscape viewport used by phones. */
 @media screen and (orientation: landscape) and (max-height: 480px) {
+  .home-3d-emblem { left: 245px; top: 0; width: 64px; height: 64px; }
   .avatar-studio-page {
     min-height: calc(100dvh - 40px) !important; height: auto !important; max-height: none !important;
     overflow: visible !important; padding: 6px 10px 64px !important;
@@ -998,10 +999,10 @@ h1, h2, h3, h4, h5, h6 {
   .briefing-page { height: calc(100dvh - 76px) !important; max-height: calc(100dvh - 76px) !important; padding: 4px max(10px, env(safe-area-inset-right)) 4px max(10px, env(safe-area-inset-left)) !important; }
   .briefing-shell { max-width: none !important; height: 100%; min-height: 0; display: grid; grid-template-columns: minmax(190px, .75fr) minmax(0, 1.25fr); grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
   .briefing-officer-card { grid-column: 1; grid-row: 1; flex-wrap: wrap; gap: 6px !important; margin: 0 !important; padding: 8px !important; border-radius: 14px !important; align-content: center; }
-  .briefing-officer-card > div:first-child { width: 40px !important; height: 40px !important; }
-  .briefing-officer-card > div:nth-child(2) { min-width: 0; }
-  .briefing-officer-card > div:nth-child(2) > div:first-child { font-size: .56rem !important; }
-  .briefing-officer-card > div:nth-child(2) > div:last-child { font-size: .85rem !important; }
+  .briefing-officer-card > div:nth-child(2) { width: 40px !important; height: 40px !important; }
+  .briefing-officer-card > div:nth-child(3) { min-width: 0; }
+  .briefing-officer-card > div:nth-child(3) > div:first-child { font-size: .56rem !important; }
+  .briefing-officer-card > div:nth-child(3) > div:last-child { font-size: .85rem !important; }
   .briefing-officer-card > div:last-child { margin-left: 0 !important; }
   .briefing-terminal-panel { grid-column: 2; grid-row: 1 / 3; min-height: 0 !important; height: 100%; overflow-y: auto !important; padding: 10px !important; margin: 0 !important; border-radius: 14px !important; }
   .briefing-terminal-panel > div:nth-child(2) > div:first-child { margin-bottom: 6px !important; padding-bottom: 4px !important; font-size: .56rem !important; }
@@ -1428,6 +1429,15 @@ h1, h2, h3, h4, h5, h6 {
   background: radial-gradient(ellipse at 50% 25%, rgba(0,214,143,.15), transparent 58%);
   transform: translate3d(var(--tilt-x, 0), var(--tilt-y, 0), 0); will-change: transform;
 }
+.home-3d-emblem {
+  position: absolute; z-index: 1; left: 250px; top: 2px; width: 72px; height: 72px;
+  pointer-events: none; filter: drop-shadow(0 0 12px rgba(74,222,128,.4));
+}
+.briefing-officer-card { position: relative; overflow: hidden; }
+.briefing-officer-card > div:not(.briefing-scene-3d) { position: relative; z-index: 2; }
+.briefing-scene-3d { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .78; }
+.briefing-scene-3d canvas, .home-3d-emblem canvas { display: block; width: 100% !important; height: 100% !important; }
+.scene-css-fallback { width: 100%; height: 100%; display: grid; place-items: center; color: #86efac; font-size: 2rem; text-shadow: 0 0 18px rgba(74,222,128,.65); }
 .card,
 .city-map-stage,
 .city-map-sidebar > div,

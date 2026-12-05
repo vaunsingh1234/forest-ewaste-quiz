@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { Play, BookOpen, Info, Sparkles, Volume2, Shield, Leaf, Trees, BatteryCharging, ArrowRight, Check } from 'lucide-react';
 import { GUIDE_CHARACTERS } from '../data/gradeData';
 import { playGuideChime, speakGuideText } from '../utils/audio';
 import { useTilt } from '../hooks/useTilt';
+
+const HomeScene3D = lazy(() => import('../components/visuals/HomeScene3D'));
 
 const SUGGESTED_CADET_NAMES = [
   'Cyber-Ranger',
@@ -134,6 +136,11 @@ export default function Home({ onStart, gameState, navigate, updateState }) {
 
         {/* MAIN HERO CONTENT: Title, Subtitle, and LIVING CHIBI CHARACTER */}
         <div className="container" style={{ position: 'relative', zIndex: 2, maxWidth: '1200px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', transform: `translate3d(${tilt.x * 10}px, ${tilt.y * 10}px, 0)`, transition: 'transform 180ms ease-out' }}>
+          <div className="home-3d-emblem" aria-hidden="true">
+            <Suspense fallback={<div className="scene-css-fallback">🌿</div>}>
+              <HomeScene3D tilt={tilt} />
+            </Suspense>
+          </div>
           
           <div style={{
             display: 'grid',
