@@ -26,6 +26,18 @@ import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import ChibiGuideBot from './components/ChibiGuideBot';
 import { Capacitor } from '@capacitor/core';
+import { AnimatePresence, MotionConfig, motion, useAnimate } from 'framer-motion';
+import AmbientParticles from './components/AmbientParticles';
+
+function PageInteractionMotion({ children }) {
+  const [scope, animate] = useAnimate();
+  const animatePressedButton = (event) => {
+    const button = event.target.closest('button:not(:disabled)');
+    if (button) animate(button, { scale: [1, 0.96, 1] }, { duration: 0.24, ease: 'easeOut' });
+  };
+
+  return <div ref={scope} className="page-interaction-motion" onPointerDownCapture={animatePressedButton}>{children}</div>;
+}
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState('loading');
@@ -96,7 +108,7 @@ export default function App() {
     if (page === '/admin') target = 'admin';
     if (page === '/admin/dashboard') target = 'admin_dashboard';
     setCurrentPage(target);
-    window.scrollTo(0, 0);
+    document.querySelector('.app-main')?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleStartMission = (name, grade) => {
@@ -186,6 +198,7 @@ export default function App() {
 
   return (
     <div className="app" style={{ minHeight: '100dvh', background: 'var(--bg-primary)' }}>
+      <AmbientParticles />
       {!Capacitor.isNativePlatform() && (
         <div className="rotate-phone-overlay" role="alert" aria-live="polite">
           <div className="rotate-phone-icon">↻</div>
@@ -212,6 +225,17 @@ export default function App() {
       )}
 
       <main className="app-main" style={{ paddingTop: inMission ? '8rem' : '4rem' }}>
+        <MotionConfig reducedMotion="user">
+        <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={currentPage}
+          className="page-motion-stage"
+          initial={{ opacity: 0, y: 9, scale: 0.995 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -6, scale: 0.997 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+        >
+        <PageInteractionMotion>
         {currentPage === 'home' && (
           <Home
             onStart={handleStartMission}
@@ -338,6 +362,10 @@ export default function App() {
             />
           )
         )}
+        </PageInteractionMotion>
+        </motion.div>
+        </AnimatePresence>
+        </MotionConfig>
       </main>
 
       <AchievementToast achievements={newAchievements} />
