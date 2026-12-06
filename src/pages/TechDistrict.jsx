@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, AlertTriangle, CheckCircle, Zap } from 'lucide-react';
 import { devices } from '../data/devices';
 import { successHaptic, warningHaptic, tapHaptic } from '../utils/haptics';
@@ -13,7 +13,7 @@ const DECISION_LABELS = {
   garbage: { label: 'REGULAR GARBAGE', color: 'var(--accent-red)', desc: 'Throw in normal bin' },
 };
 
-export default function TechDistrict({ gameState, recordDecision, markDeviceInspected, completePuzzle, onComplete, navigate, addEasterEgg, reduceEffects = false }) {
+export default function TechDistrict({ gameState, recordDecision, markDeviceInspected, completePuzzle, onComplete, navigate, addEasterEgg, reduceEffects = false, onCompactTitleChange, onCompactBackChange }) {
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [phase, setPhase] = useState('scene'); // scene | inspect | decision | result | puzzle
   const [decisionResult, setDecisionResult] = useState(null);
@@ -24,6 +24,16 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
   const [activeIndex, setActiveIndex] = useState(0);
   const shelfDrag = useRef(null);
   const tilt = useTilt({ enabled: !reduceEffects && phase === 'scene' && !showPuzzle });
+
+  useEffect(() => {
+    onCompactTitleChange?.(showPuzzle ? 'THE BROKEN CIRCUIT' : phase === 'inspect' ? 'DEVICE SCAN' : phase === 'decision' ? 'DISPOSAL DECISION' : phase === 'result' ? 'RESULT' : '');
+    onCompactBackChange?.(showPuzzle
+      ? () => setShowPuzzle(false)
+      : phase !== 'scene'
+        ? () => { setPhase('scene'); setSelectedDevice(null); setDecisionResult(null); }
+        : () => navigate('map'));
+    return () => { onCompactTitleChange?.(''); onCompactBackChange?.(null); };
+  }, [showPuzzle, phase, onCompactTitleChange, onCompactBackChange]);
 
   const techDevices = devices.filter(d => d.location === 'tech-district');
   const allDevicesDone = techDevices.every(d => completedDevices[d.id]);
@@ -79,7 +89,7 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
   const hazardColors = { red: 'var(--accent-red)', amber: 'var(--accent-amber)', green: 'var(--accent-green)' };
 
   return (
-    <div className="page-enter tech-district-page" style={{ padding: '2rem 0 4rem' }}>
+    <div className={`page-enter tech-district-page${showPuzzle ? ' tech-district-puzzle-page' : ''}${phase === 'inspect' ? ' tech-district-inspect-page' : ''}`} style={{ padding: '2rem 0 4rem' }}>
       <div className="container">
         {/* Header */}
         <div className="tech-district-header" style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
@@ -723,12 +733,65 @@ const CIRCUIT_COMPONENTS = [
 function CircuitPuzzle({ onSolve, onClose, solved }) {
   const [placements, setPlacements] = useState({});
   const [selectedComponentId, setSelectedComponentId] = useState(null);
+  const [activeDragId, setActiveDragId] = useState(null);
   const [dragOver, setDragOver] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const [mistakes, setMistakes] = useState(0);
+  const dragSession = useRef(null);
 
-  const handleDragStart = (e, id) => {
-    e.dataTransfer.setData('componentId', id);
+  useEffect(() => () => window.clearTimeout(dragSession.current?.timer), []);
+
+  const handlePointerDown = (event, id) => {
+    if (event.button !== undefined && event.button !== 0) return;
+    window.clearTimeout(dragSession.current?.timer);
+    const session = { id, startX: event.clientX, startY: event.clientY, pointerType: event.pointerType, started: false, timer: null };
+    session.timer = window.setTimeout(() => {
+      if (dragSession.current !== session) return;
+      session.started = true;
+      setActiveDragId(id);
+      setSelectedComponentId(id);
+    }, 180);
+    dragSession.current = session;
+  };
+
+  const handlePointerMove = event => {
+    const session = dragSession.current;
+    if (!session) return;
+    if (!session.started && Math.hypot(event.clientX - session.startX, event.clientY - session.startY) > 8) {
+      if (session.pointerType === 'mouse') {
+        window.clearTimeout(session.timer);
+        session.started = true;
+        setActiveDragId(session.id);
+        setSelectedComponentId(session.id);
+      } else {
+        window.clearTimeout(session.timer);
+        session.timer = null;
+        return;
+      }
+    }
+    if (!session.started) return;
+    const zone = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-circuit-zone]')?.dataset.circuitZone;
+    setDragOver(zone || null);
+  };
+
+  const handlePointerUp = event => {
+    const session = dragSession.current;
+    if (!session) return;
+    window.clearTimeout(session.timer);
+    const zone = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-circuit-zone]')?.dataset.circuitZone;
+    if (session.started && zone) handlePlace(session.id, zone);
+    if (session.started) {
+      setActiveDragId(null);
+      if (!zone) setSelectedComponentId(session.id);
+    }
+    dragSession.current = null;
+  };
+
+  const handlePointerCancel = () => {
+    window.clearTimeout(dragSession.current?.timer);
+    dragSession.current = null;
+    setActiveDragId(null);
+    setDragOver(null);
   };
 
   const handlePlace = (id, zone) => {
@@ -757,7 +820,7 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
 
   const handleDrop = (e, zone) => {
     e.preventDefault();
-    const id = e.dataTransfer?.getData('componentId') || selectedComponentId;
+    const id = selectedComponentId;
     if (id) handlePlace(id, zone);
   };
 
@@ -765,8 +828,8 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
   const allDone = CIRCUIT_COMPONENTS.every(c => placements[c.id] === c.category);
 
   return (
-    <div className="animate-fadeUp">
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
+    <div className="animate-fadeUp circuit-puzzle" onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerCancel}>
+      <div className="circuit-puzzle-header" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
         <button className="btn btn-ghost btn-sm" onClick={onClose}>
           <ChevronLeft size={14} /> BACK
         </button>
@@ -781,14 +844,14 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
         )}
       </div>
 
-      <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', lineHeight: 1.7 }}>
-        Drag each component into the correct disposal zone. 
-        Identify which components are <strong style={{ color: 'var(--accent-red)' }}>hazardous</strong> and which are <strong style={{ color: 'var(--accent-green)' }}>recoverable materials</strong>.
+      <p className="circuit-puzzle-instructions" style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', lineHeight: 1.7 }}>
+        Hold and drag, or tap a component and then a zone: <strong style={{ color: 'var(--accent-red)' }}>hazardous</strong> or <strong style={{ color: 'var(--accent-green)' }}>recoverable materials</strong>.
       </p>
 
+      <div className="circuit-puzzle-content">
       {/* Unplaced components */}
       {unplaced.length > 0 && (
-        <div style={{
+        <div className="circuit-components-panel" style={{
           background: 'var(--bg-card)',
           border: '1px solid var(--border-card)',
           borderRadius: 'var(--radius-xl)',
@@ -798,14 +861,14 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
           <h3 style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', marginBottom: '1rem', letterSpacing: '0.1em' }}>
             CIRCUIT COMPONENTS — DRAG TO SORT
           </h3>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <div className="circuit-components-grid" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
             {unplaced.map(comp => (
               <div
                 key={comp.id}
-                draggable
-                onDragStart={e => handleDragStart(e, comp.id)}
                 onClick={() => setSelectedComponentId(selectedComponentId === comp.id ? null : comp.id)}
-                className="draggable"
+                onPointerDown={e => handlePointerDown(e, comp.id)}
+                onPointerCancel={handlePointerCancel}
+                className={`draggable circuit-component${selectedComponentId === comp.id ? ' is-selected' : ''}${activeDragId === comp.id ? ' is-active-drag' : ''}`}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -814,7 +877,7 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
                   background: 'rgba(255,255,255,0.05)',
                   border: selectedComponentId === comp.id ? '2px solid var(--accent-green)' : '1px solid var(--border-card)',
                   borderRadius: 'var(--radius-md)',
-                  cursor: 'grab',
+                  cursor: activeDragId === comp.id ? 'grabbing' : 'grab',
                   userSelect: 'none',
                   transition: 'all 0.15s',
                 }}
@@ -830,15 +893,17 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
       )}
 
       {/* Drop zones */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
+      <div className="circuit-drop-zones" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
         {[
-          { zone: 'hazardous', label: '⚠️ HAZARDOUS E-WASTE', color: 'var(--accent-red)', bg: 'rgba(239,68,68,0.06)' },
+          { zone: 'hazardous', label: '⚠️ HAZARDOUS', color: 'var(--accent-red)', bg: 'rgba(239,68,68,0.06)' },
           { zone: 'recoverable', label: '♻️ RECOVERABLE MATERIALS', color: 'var(--accent-green)', bg: 'rgba(0,214,143,0.06)' },
         ].map(({ zone, label, color, bg }) => {
           const zoneItems = CIRCUIT_COMPONENTS.filter(c => placements[c.id] === zone);
           return (
             <div
               key={zone}
+              className="circuit-drop-zone"
+              data-circuit-zone={zone}
               onDragOver={e => { e.preventDefault(); setDragOver(zone); }}
               onDragLeave={() => setDragOver(null)}
               onDrop={e => handleDrop(e, zone)}
@@ -859,7 +924,7 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
                 letterSpacing: '0.1em',
                 marginBottom: '1rem',
               }}>
-                {label}
+                {label} · {zoneItems.length}
               </h3>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                 {zoneItems.map(comp => {
@@ -890,6 +955,7 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
             </div>
           );
         })}
+      </div>
       </div>
 
       {/* Feedback */}
@@ -930,7 +996,7 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
       )}
 
       {/* Cheat sheet */}
-      <div style={{ marginTop: '1rem' }}>
+      <div className="circuit-classification-guide" style={{ marginTop: '1rem' }}>
         <h3 style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', marginBottom: '0.75rem', letterSpacing: '0.1em' }}>
           CLASSIFICATION GUIDE
         </h3>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, AlertTriangle, CheckCircle, X } from 'lucide-react';
 import { ScrapIcon } from '../components/ZoneIcons';
 
@@ -45,13 +45,18 @@ const HAZARDS = [
   },
 ];
 
-export default function ScrapYard({ gameState, updateState, onComplete, navigate, completePuzzle }) {
+export default function ScrapYard({ gameState, updateState, onComplete, navigate, completePuzzle, onCompactTitleChange, onCompactBackChange }) {
   const [foundHazards, setFoundHazards] = useState(new Set());
   const [selectedHazard, setSelectedHazard] = useState(null);
   const [showRoute, setShowRoute] = useState(false);
   const [routeChoice, setRouteChoice] = useState(null);
   const [routeAnswered, setRouteAnswered] = useState(false);
   const [phase, setPhase] = useState('investigation'); // investigation | route | complete
+  useEffect(() => {
+    onCompactTitleChange?.(phase === 'route' ? 'SAFE ROUTE' : '');
+    onCompactBackChange?.(phase === 'investigation' ? () => navigate('map') : () => setPhase('investigation'));
+    return () => { onCompactTitleChange?.(''); onCompactBackChange?.(null); };
+  }, [phase, onCompactTitleChange, onCompactBackChange]);
 
   const allHazardsFound = foundHazards.size >= HAZARDS.length;
 

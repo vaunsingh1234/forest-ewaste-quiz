@@ -5,7 +5,7 @@ const PARTICLE_COUNT = 22;
 export default function AmbientParticles({ enabled = true }) {
   const [isVisible, setIsVisible] = useState(() => !document.hidden);
   const particles = useMemo(() => Array.from({ length: PARTICLE_COUNT }, (_, index) => ({
-    left: `${(index * 47 + 11) % 100}%`,
+    left: `${(index * 47 + 11) % 97}%`,
     top: `${(index * 67 + 19) % 100}%`,
     delay: `${-((index * 1.73) % 18)}s`,
     duration: `${14 + ((index * 7) % 12)}s`,

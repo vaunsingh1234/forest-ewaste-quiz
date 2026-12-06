@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useGameState } from './hooks/useGameState';
 import { useTimer } from './hooks/useTimer';
 import Navbar from './components/Navbar';
@@ -30,6 +30,8 @@ import { AnimatePresence, MotionConfig, motion, useAnimate } from 'framer-motion
 import AmbientParticles from './components/AmbientParticles';
 import VisualBurst from './components/VisualBurst';
 import { successHaptic, tapHaptic } from './utils/haptics';
+import { ArrowLeft, Clock } from 'lucide-react';
+import { ZoneIcon } from './components/ZoneIcons';
 
 function PageInteractionMotion({ children }) {
   const [scope, animate] = useAnimate();
@@ -47,6 +49,9 @@ function PageInteractionMotion({ children }) {
 export default function App() {
   const [currentPage, setCurrentPage] = useState('loading');
   const [isLoaded, setIsLoaded] = useState(false);
+  const [compactZoneSubtitle, setCompactZoneSubtitle] = useState('');
+  const compactZoneBackRef = useRef(null);
+  const registerCompactZoneBack = useRef(handler => { compactZoneBackRef.current = handler; }).current;
   const [reduceEffects, setReduceEffects] = useState(() => {
     const saved = window.localStorage.getItem('ewaste-reduce-effects');
     const systemPrefers = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -210,14 +215,38 @@ export default function App() {
     leaderboard: 'Leaderboard',
   };
 
+  const zonePages = {
+    tech_district: { id: 'tech-district', title: 'TECH DISTRICT' },
+    residential_block: { id: 'residential-block', title: 'RESIDENTIAL BLOCK' },
+    repair_lab: { id: 'repair-lab', title: 'REPAIR LAB' },
+    scrap_yard: { id: 'scrap-yard', title: 'SCRAP YARD' },
+    recycling_center: { id: 'recycling-center', title: 'RECYCLING CENTER' },
+  };
+  const compactZone = zonePages[currentPage];
+
   return (
-    <div className={`app${reduceEffects ? ' reduce-effects' : ''}`} style={{ minHeight: '100dvh', background: 'var(--bg-primary)' }}>
+    <div className={`app${reduceEffects ? ' reduce-effects' : ''}${compactZone ? ' compact-zone-mode' : ''}`} style={{ minHeight: '100dvh', background: 'var(--bg-primary)' }}>
       <AmbientParticles enabled={!reduceEffects} />
       {!Capacitor.isNativePlatform() && (
         <div className="rotate-phone-overlay" role="alert" aria-live="polite">
           <div className="rotate-phone-icon">↻</div>
           <strong>Rotate your phone</strong>
           <span>This game is designed for landscape play.</span>
+        </div>
+      )}
+      {compactZone && (
+        <div className="compact-zone-bar">
+          <button className="compact-zone-back" onClick={() => compactZoneBackRef.current ? compactZoneBackRef.current() : navigate('map')} aria-label="Back"><ArrowLeft size={20} /></button>
+          <ZoneIcon locationId={compactZone.id} size={25} />
+          <div className="compact-zone-title">
+            <strong>{compactZone.title}</strong>
+            {compactZoneSubtitle && <span>{compactZoneSubtitle}</span>}
+          </div>
+          <div className="compact-zone-stats" aria-label="Mission stats">
+            <span className="compact-zone-chip"><Clock size={13} /> {timer.formattedTime}</span>
+            <span className="compact-zone-chip">★ {gameState.score}</span>
+            <span className="compact-zone-chip">{gameState.completedLocations.length}/5</span>
+          </div>
         </div>
       )}
       <Navbar
@@ -244,7 +273,7 @@ export default function App() {
         />
       )}
 
-      <main className="app-main" style={{ paddingTop: inMission ? '8rem' : '4rem' }}>
+      <main className={`app-main${compactZone ? ' compact-zone-main' : ''}`} style={{ paddingTop: inMission ? '8rem' : '4rem' }}>
         <MotionConfig reducedMotion="user">
         <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -297,6 +326,8 @@ export default function App() {
             completePuzzle={completePuzzle}
             onComplete={() => handleLocationComplete('tech-district', 'residential-block', 150)}
             navigate={navigate}
+            onCompactTitleChange={setCompactZoneSubtitle}
+            onCompactBackChange={registerCompactZoneBack}
             addEasterEgg={addEasterEgg}
             reduceEffects={reduceEffects}
           />
@@ -308,6 +339,8 @@ export default function App() {
             completePuzzle={completePuzzle}
             onComplete={() => handleLocationComplete('residential-block', 'repair-lab', 120)}
             navigate={navigate}
+            onCompactTitleChange={setCompactZoneSubtitle}
+            onCompactBackChange={registerCompactZoneBack}
           />
         )}
         {currentPage === 'repair_lab' && (
@@ -326,6 +359,8 @@ export default function App() {
             onComplete={() => handleLocationComplete('scrap-yard', 'recycling-center', 140)}
             navigate={navigate}
             completePuzzle={completePuzzle}
+            onCompactTitleChange={setCompactZoneSubtitle}
+            onCompactBackChange={registerCompactZoneBack}
           />
         )}
         {currentPage === 'recycling_center' && (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { successHaptic, warningHaptic } from '../utils/haptics';
 import { ChevronLeft, ChevronRight, Shield, AlertTriangle } from 'lucide-react';
 import { ResidentialIcon } from '../components/ZoneIcons';
@@ -29,12 +29,18 @@ const WIPE_STEPS = [
   { label: 'DEVICE READY FOR RECYCLING', duration: 0, final: true },
 ];
 
-export default function ResidentialBlock({ gameState, recordDecision, completePuzzle, onComplete, navigate }) {
+export default function ResidentialBlock({ gameState, recordDecision, completePuzzle, onComplete, navigate, onCompactTitleChange, onCompactBackChange }) {
   const [phase, setPhase] = useState('scene'); // scene | code-puzzle | data-puzzle | complete
   const [codePuzzleSolved, setCodePuzzleSolved] = useState(gameState.completedPuzzles.includes('recycling-code'));
   const [dataPuzzleSolved, setDataPuzzleSolved] = useState(gameState.completedPuzzles.includes('data-wipe'));
 
   const allDone = codePuzzleSolved && dataPuzzleSolved;
+
+  useEffect(() => {
+    onCompactTitleChange?.(phase === 'code-puzzle' ? 'RECYCLING CODE' : phase === 'data-puzzle' ? 'DATA SECURITY' : '');
+    onCompactBackChange?.(phase === 'scene' ? () => navigate('map') : () => setPhase('scene'));
+    return () => { onCompactTitleChange?.(''); onCompactBackChange?.(null); };
+  }, [phase, onCompactTitleChange, onCompactBackChange]);
 
   return (
     <div className="page-enter" style={{ padding: '2rem 0 4rem' }}>
@@ -223,7 +229,7 @@ function RecyclingCodePuzzle({ onSolve, onBack, solved }) {
 
   return (
     <div className="animate-fadeUp">
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
+      <div className="zone-subview-header" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
         <button className="btn btn-ghost btn-sm" onClick={onBack}>
           <ChevronLeft size={14} /> BACK
         </button>
@@ -434,7 +440,7 @@ function DataSecurityPuzzle({ onSolve, onBack, solved }) {
 
   return (
     <div className="animate-fadeUp">
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
+      <div className="zone-subview-header" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
         <button className="btn btn-ghost btn-sm" onClick={onBack}>
           <ChevronLeft size={14} /> BACK
         </button>

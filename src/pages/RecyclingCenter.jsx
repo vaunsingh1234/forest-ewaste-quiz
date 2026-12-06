@@ -69,10 +69,6 @@ export default function RecyclingCenter({ gameState, updateState, onComplete, na
     }, 1500);
   };
 
-  const handleDragStart = (e) => {
-    e.dataTransfer.setData('itemId', item.id);
-  };
-
   const handleDrop = (e, binId) => {
     e.preventDefault();
     setDragOver(null);
@@ -167,8 +163,6 @@ export default function RecyclingCenter({ gameState, updateState, onComplete, na
                 }}>
                   <div className="data-label" style={{ marginBottom: '0.75rem' }}>INCOMING ITEM — SORT NOW</div>
                   <div
-                    draggable
-                    onDragStart={handleDragStart}
                     style={{
                       fontSize: '4rem',
                       marginBottom: '1rem',
@@ -199,7 +193,7 @@ export default function RecyclingCenter({ gameState, updateState, onComplete, na
 
                   {!showResult && (
                     <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
-                      Drag to a bin or click a bin below
+                    Choose a bin below to sort this item
                     </p>
                   )}
                 </div>
