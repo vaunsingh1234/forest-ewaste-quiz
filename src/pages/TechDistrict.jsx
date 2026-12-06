@@ -55,10 +55,10 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
   const hazardColors = { red: 'var(--accent-red)', amber: 'var(--accent-amber)', green: 'var(--accent-green)' };
 
   return (
-    <div className="page-enter" style={{ padding: '2rem 0 4rem' }}>
+    <div className="page-enter tech-district-page" style={{ padding: '2rem 0 4rem' }}>
       <div className="container">
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
+        <div className="tech-district-header" style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
           <button className="btn btn-ghost btn-sm" onClick={() => navigate('map')} style={{ gap: '0.25rem' }}>
             <ChevronLeft size={14} /> MAP
           </button>
@@ -79,7 +79,7 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
         {/* Scene */}
         {phase === 'scene' && !showPuzzle && (
           <div className="tech-district-workspace">
-            <div style={{
+            <div className="tech-device-panel" style={{
               background: 'var(--bg-card)',
               border: '1px solid var(--border-card)',
               borderRadius: 'var(--radius-xl)',
@@ -98,7 +98,7 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
               </p>
 
               {/* Device Grid */}
-              <div style={{
+              <div className="tech-device-grid" style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
                 gap: '1rem',
@@ -110,6 +110,7 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
                     <div
                       key={device.id}
                       onClick={() => !done && handleDeviceClick(device)}
+                      className="tech-device-card"
                       style={{
                         background: done
                           ? done.correct ? 'rgba(0,214,143,0.08)' : 'rgba(239,68,68,0.08)'
@@ -157,7 +158,7 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
                           color: 'var(--accent-green)',
                           letterSpacing: '0.05em',
                         }}>
-                          CLICK TO INSPECT
+                          TAP TO INSPECT
                         </div>
                       )}
                       {done && (
@@ -178,9 +179,9 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
             </div>
 
             {/* Puzzle & Complete section */}
-            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+            <div className="tech-side-panel" style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
               {/* Circuit Puzzle */}
-              <div style={{ flex: 1, minWidth: '280px' }}>
+              <div className="tech-puzzle-panel" style={{ flex: 1, minWidth: '280px' }}>
                 <div className="card" style={{
                   border: puzzleSolved ? '1px solid rgba(0,214,143,0.3)' : '1px solid var(--border-card)',
                 }}>

@@ -1024,6 +1024,68 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+/* Tech District short-landscape viewport: keep its title below the game HUD and
+   scroll the investigation and puzzle panes independently. */
+@media screen and (orientation: landscape) and (max-height: 480px) {
+  .tech-district-page {
+    height: calc(100dvh - 76px) !important;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 76px) !important;
+    padding: 4px max(8px, env(safe-area-inset-left)) 4px max(8px, env(safe-area-inset-right)) !important;
+    overflow: hidden !important;
+  }
+  .tech-district-page > .container {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .tech-district-header {
+    flex: 0 0 40px !important;
+    min-height: 40px !important;
+    margin: 0 0 4px !important;
+    gap: 8px !important;
+  }
+  .tech-district-header h1 { font-size: .86rem !important; line-height: 1 !important; }
+  .tech-district-header .data-label { font-size: .5rem !important; }
+  .tech-district-header button { min-height: 40px !important; padding: 3px 8px !important; }
+  .tech-district-workspace {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.45fr) minmax(220px, .75fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    flex: 1 1 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    gap: 8px !important;
+  }
+  .tech-district-workspace > .tech-device-panel,
+  .tech-district-workspace > .tech-side-panel {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    margin: 0 !important;
+    padding: 8px !important;
+  }
+  .tech-device-panel > div:first-child { margin: 0 0 5px !important; }
+  .tech-device-panel > div:first-child span { font-size: .52rem !important; }
+  .tech-device-panel > p { margin: 0 0 6px !important; font-size: .66rem !important; }
+  .tech-device-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-rows: minmax(92px, auto);
+    gap: 6px !important;
+  }
+  .tech-device-card { min-width: 0; min-height: 88px; padding: 6px !important; touch-action: manipulation; }
+  .tech-device-card > div:first-of-type { font-size: 1.4rem !important; margin: 0 0 2px !important; }
+  .tech-device-card > div:nth-of-type(2) { font-size: .63rem !important; }
+  .tech-device-card > div:nth-of-type(3) { margin-top: 3px !important; font-size: .48rem !important; }
+  .tech-puzzle-panel { flex: initial !important; min-width: 0 !important; }
+  .tech-puzzle-panel .card { padding: 8px !important; }
+}
+
 /* ============================================
    Focus States
    ============================================ */

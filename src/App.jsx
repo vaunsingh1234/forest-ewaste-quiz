@@ -298,6 +298,7 @@ export default function App() {
             onComplete={() => handleLocationComplete('tech-district', 'residential-block', 150)}
             navigate={navigate}
             addEasterEgg={addEasterEgg}
+            reduceEffects={reduceEffects}
           />
         )}
         {currentPage === 'residential_block' && (

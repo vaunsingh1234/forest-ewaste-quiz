@@ -10,6 +10,8 @@ import './fonts.css'
 
 if (Capacitor.isNativePlatform()) {
   void ScreenOrientation.lock({ orientation: 'landscape' }).catch(() => {})
+  void StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {})
+  void StatusBar.setBackgroundColor({ color: '#06150e' }).catch(() => {})
   void StatusBar.hide().catch(() => {})
 }
 
