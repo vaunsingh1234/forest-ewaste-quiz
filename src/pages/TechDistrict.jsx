@@ -339,19 +339,12 @@ function InspectPanel({ device, onDecide, onBack, reduceEffects }) {
           overflow: 'hidden',
         }}>
           <div className="tech-xray-stage">
-            <DeviceIllustration className="tech-xray-art" device={device} size={190} xray />
+            <DeviceIllustration className="tech-xray-art" device={device} size={150} xray />
             <div className="tech-xray-laser" />
             {hotspots.map((spot, index) => (
-              <button key={`${device.id}-${index}`} className={`tech-xray-hotspot${activeMaterial === index ? ' is-active' : ''}`} style={{ left: `${spot.x}%`, top: `${spot.y}%` }} aria-label={`Inspect ${materials[index]}`} onClick={() => setActiveMaterial(index)}>{index + 1}</button>
+              <button key={`${device.id}-${index}`} className={`tech-xray-hotspot${activeMaterial === index ? ' is-active' : ''}`} style={{ left: `${spot.x}%`, top: `${spot.y}%` }} aria-label={`Inspect ${materials[index]}`} onPointerDown={() => setActiveMaterial(index)} onClick={() => setActiveMaterial(index)}>{index + 1}</button>
             ))}
           </div>
-          {activeMaterial !== null && materials[activeMaterial] && (
-            <div className="tech-xray-tooltip">
-              <strong>{materials[activeMaterial]}</strong>
-              <span>{device.recoveryValue} recovery value · {device.hazardLevel} hazard</span>
-              <span>Safe route: {DECISION_LABELS[safeDecision]?.label || 'AUTHORIZED RECYCLING'}</span>
-            </div>
-          )}
           <div style={{ textAlign: 'center' }}>
             <h2 style={{ fontSize: '1.375rem', marginBottom: '0.25rem' }}>{device.name}</h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>{device.description}</p>
@@ -360,6 +353,13 @@ function InspectPanel({ device, onDecide, onBack, reduceEffects }) {
 
         {/* Scan data */}
           <div className="tech-inspect-data" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          {activeMaterial !== null && materials[activeMaterial] && (
+            <div className="tech-xray-tooltip">
+              <strong>{materials[activeMaterial]}</strong>
+              <span>{device.recoveryValue} recovery value · {device.hazardLevel} hazard</span>
+              <span>Safe route: {DECISION_LABELS[safeDecision]?.label || 'AUTHORIZED RECYCLING'}</span>
+            </div>
+          )}
           {/* Status indicators */}
           <div style={{
             background: 'var(--bg-card)',

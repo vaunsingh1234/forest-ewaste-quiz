@@ -1097,14 +1097,14 @@ h1, h2, h3, h4, h5, h6 {
   .tech-inspect-data > div:first-child > div { padding: 3px 0 !important; }
   .tech-inspect-data > button { flex: 0 0 auto; min-height: 44px; position: sticky; bottom: 0; }
   .tech-inspect-visual > div:last-child p { display: none; }
-  .tech-xray-stage { position: relative; width: min(100%, 250px); aspect-ratio: 1.22; display: grid; place-items: center; perspective: 800px; }
+  .tech-xray-stage { position: relative; width: min(100%, 240px); aspect-ratio: 1.65; display: grid; place-items: center; perspective: 800px; }
   .tech-xray-art { max-width: 100%; height: auto; filter: drop-shadow(0 0 12px rgba(0,214,143,.3)); animation: techDeviceFlip 650ms cubic-bezier(.2,.65,.25,1) both; }
   .tech-xray-art > g:last-child { opacity: 0; animation: techXrayReveal 220ms ease 2s both; }
   .tech-xray-laser { position: absolute; z-index: 2; left: 6%; right: 6%; top: 8%; height: 2px; opacity: 0; background: #bbf7d0; box-shadow: 0 0 9px 3px rgba(74,222,128,.72); animation: techXraySweep 2s ease-in-out both; pointer-events: none; }
   .tech-xray-hotspot { position: absolute; z-index: 4; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(187,247,208,.8); color: #04130b; background: #4ade80; font: 800 .66rem var(--font-mono); box-shadow: 0 0 12px rgba(74,222,128,.6); transform: translate(-50%,-50%); }
   .tech-xray-hotspot { opacity: 0; animation: techXrayReveal 220ms ease 2s both; }
   .tech-xray-hotspot.is-active { background: #d9f99d; box-shadow: 0 0 18px rgba(217,249,157,.9); }
-  .tech-xray-tooltip { position: absolute; z-index: 5; left: 8px; right: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border: 1px solid rgba(74,222,128,.38); border-radius: 10px; color: #dcfce7; background: rgba(3,18,11,.94); font-size: .58rem; pointer-events: none; }
+  .tech-xray-tooltip { position: relative; z-index: 5; flex: 0 0 auto; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border: 1px solid rgba(74,222,128,.38); border-radius: 10px; color: #dcfce7; background: rgba(3,18,11,.94); font-size: .58rem; }
   .tech-xray-tooltip strong { color: #4ade80; font-size: .68rem; }
   .tech-xray-hazard { border-color: rgba(248,113,113,.62) !important; }
   .tech-xray-hazard::after { content: '⚠'; position: absolute; z-index: 6; top: 6px; right: 8px; color: #fca5a5; font-size: 1rem; text-shadow: 0 0 10px rgba(248,113,113,.8); animation: techHazardPulse 1.2s ease-in-out infinite alternate; }
