@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, X, AlertTriangle, CheckCircle, Zap } from 'l
 import { devices } from '../data/devices';
 import { successHaptic, warningHaptic } from '../utils/haptics';
 import { TechIcon } from '../components/ZoneIcons';
+import { DeviceIllustration } from '../components/DeviceIllustrations';
 
 const DECISION_LABELS = {
   repair: { label: 'REPAIR', color: 'var(--accent-green)', desc: 'Fix and continue using' },
@@ -141,7 +142,7 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
                           }
                         </div>
                       )}
-                      <div style={{ fontSize: '2.25rem', marginBottom: '0.5rem' }}>{device.emoji}</div>
+                      <div style={{ marginBottom: '0.25rem', display: 'grid', placeItems: 'center' }}><DeviceIllustration device={device} size={76} /></div>
                       <div style={{
                         fontSize: '0.8rem',
                         fontWeight: 600,
@@ -296,8 +297,8 @@ function InspectPanel({ device, onDecide, onBack }) {
           position: 'relative',
           overflow: 'hidden',
         }} className="scanline">
-          <div style={{ fontSize: '6rem', animation: 'float 4s ease-in-out infinite' }}>
-            {device.emoji}
+          <div style={{ animation: 'float 4s ease-in-out infinite' }}>
+            <DeviceIllustration device={device} size={190} />
           </div>
           <div style={{ textAlign: 'center' }}>
             <h2 style={{ fontSize: '1.375rem', marginBottom: '0.25rem' }}>{device.name}</h2>
