@@ -1084,6 +1084,65 @@ h1, h2, h3, h4, h5, h6 {
   .tech-device-card > div:nth-of-type(3) { margin-top: 3px !important; font-size: .48rem !important; }
   .tech-puzzle-panel { flex: initial !important; min-width: 0 !important; }
   .tech-puzzle-panel .card { padding: 8px !important; }
+  .tech-device-shelf {
+    position: relative;
+    display: block !important;
+    height: clamp(122px, 39dvh, 158px);
+    min-height: 122px;
+    overflow: hidden;
+    perspective: 900px;
+    transform-style: preserve-3d;
+    transform: perspective(900px) rotateX(var(--shelf-tilt-y, 0deg)) rotateY(var(--shelf-tilt-x, 0deg));
+    touch-action: pan-y;
+    user-select: none;
+    background:
+      radial-gradient(ellipse at 50% 86%, rgba(0,214,143,.18), transparent 44%),
+      linear-gradient(180deg, rgba(9,34,25,.15), rgba(1,9,6,.5));
+    border: 1px solid rgba(74,222,128,.12);
+    border-radius: 13px;
+  }
+  .tech-device-shelf::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .32;
+    background: repeating-linear-gradient(0deg, transparent 0 23px, rgba(74,222,128,.13) 24px), repeating-linear-gradient(90deg, transparent 0 29px, rgba(74,222,128,.1) 30px);
+    transform: perspective(330px) rotateX(64deg) translateY(35%); transform-origin: bottom;
+  }
+  .tech-device-shelf::after {
+    content: ''; position: absolute; inset: 0 40% 0 40%; pointer-events: none;
+    background: linear-gradient(110deg, transparent 5%, rgba(74,222,128,.08) 40%, rgba(74,222,128,.2) 50%, transparent 75%);
+    opacity: .65;
+  }
+  .tech-device-card {
+    position: absolute !important;
+    left: 35%; top: 50%; width: 30%; height: 90%; min-height: 106px !important;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transform: translate3d(var(--shelf-x, 0), -50%, var(--shelf-depth, 0)) rotateY(var(--shelf-rotate, 0deg)) scale(var(--shelf-scale, 1));
+    transform-style: preserve-3d;
+    filter: brightness(var(--shelf-brightness, 1));
+    transition: transform 360ms cubic-bezier(.2,.7,.25,1), opacity 280ms ease, filter 280ms ease, box-shadow 280ms ease;
+    opacity: var(--shelf-opacity, 1);
+    box-shadow: 0 13px 18px rgba(0,0,0,.42), 0 0 20px rgba(0,214,143,var(--shelf-glow, .1)), inset 0 1px 0 rgba(220,255,230,.12) !important;
+    backdrop-filter: blur(5px);
+  }
+  .tech-device-card[style*="--shelf-offset: 0"] { --shelf-glow: .35; border-color: rgba(74,222,128,.62) !important; }
+  .tech-device-card > div:first-of-type svg { max-width: 100%; height: auto; }
+  .tech-device-card[style*="--shelf-offset: 0"] > div:first-of-type { animation: techShelfFloat 4.8s ease-in-out infinite; }
+  .tech-device-card > div:nth-of-type(2) { max-width: 100%; }
+  .tech-shelf-arrow { position: absolute; z-index: 30; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid rgba(74,222,128,.35); border-radius: 50%; color: #bbf7d0; background: rgba(3,18,11,.82); }
+  .tech-shelf-arrow:disabled { opacity: .28; }
+  .tech-shelf-prev { left: 3px; }
+  .tech-shelf-next { right: 3px; }
+  .tech-firefly { position: absolute; z-index: 1; width: 3px; height: 3px; border-radius: 50%; pointer-events: none; background: #bbf7d0; box-shadow: 0 0 8px 2px rgba(74,222,128,.56); animation: techFireflyDrift 5s ease-in-out infinite alternate; }
+}
+
+@keyframes techShelfFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes techFireflyDrift { from { opacity: .2; transform: translate3d(-5px,7px,0); } to { opacity: .9; transform: translate3d(5px,-9px,0); } }
+.reduce-effects .tech-device-shelf { perspective: none !important; transform: none !important; background: rgba(6,21,14,.45) !important; height: auto !important; min-height: 0 !important; display: grid !important; grid-template-columns: repeat(3,minmax(0,1fr)) !important; overflow: visible !important; }
+.reduce-effects .tech-device-shelf::before, .reduce-effects .tech-device-shelf::after, .reduce-effects .tech-firefly { display: none !important; }
+.reduce-effects .tech-device-card { position: relative !important; left: auto; top: auto; width: auto; height: auto; transform: none !important; filter: none !important; opacity: 1 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .tech-device-shelf { perspective: none !important; transform: none !important; }
+  .tech-device-card { animation: none !important; transition: none !important; transform: translate3d(var(--shelf-x, 0), -50%, 0) !important; }
+  .tech-firefly { display: none !important; }
 }
 
 /* ============================================

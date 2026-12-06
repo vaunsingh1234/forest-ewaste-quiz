@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, AlertTriangle, CheckCircle, Zap } from 'lucide-react';
 import { devices } from '../data/devices';
 import { successHaptic, warningHaptic } from '../utils/haptics';
 import { TechIcon } from '../components/ZoneIcons';
 import { DeviceIllustration } from '../components/DeviceIllustrations';
+import { useTilt } from '../hooks/useTilt';
 
 const DECISION_LABELS = {
   repair: { label: 'REPAIR', color: 'var(--accent-green)', desc: 'Fix and continue using' },
@@ -12,13 +13,16 @@ const DECISION_LABELS = {
   garbage: { label: 'REGULAR GARBAGE', color: 'var(--accent-red)', desc: 'Throw in normal bin' },
 };
 
-export default function TechDistrict({ gameState, recordDecision, markDeviceInspected, completePuzzle, onComplete, navigate, addEasterEgg }) {
+export default function TechDistrict({ gameState, recordDecision, markDeviceInspected, completePuzzle, onComplete, navigate, addEasterEgg, reduceEffects = false }) {
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [phase, setPhase] = useState('scene'); // scene | inspect | decision | result | puzzle
   const [decisionResult, setDecisionResult] = useState(null);
   const [completedDevices, setCompletedDevices] = useState({});
   const [showPuzzle, setShowPuzzle] = useState(false);
   const [puzzleSolved, setPuzzleSolved] = useState(gameState.completedPuzzles.includes('circuit-puzzle'));
+  const [activeIndex, setActiveIndex] = useState(0);
+  const shelfDrag = useRef(null);
+  const tilt = useTilt({ enabled: !reduceEffects && phase === 'scene' && !showPuzzle });
 
   const techDevices = devices.filter(d => d.location === 'tech-district');
   const allDevicesDone = techDevices.every(d => completedDevices[d.id]);
@@ -28,6 +32,23 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
     setSelectedDevice(device);
     setPhase('inspect');
     markDeviceInspected(device.id);
+  };
+
+  const moveShelf = direction => setActiveIndex(index => Math.max(0, Math.min(techDevices.length - 1, index + direction)));
+  const handleShelfPointerDown = event => {
+    shelfDrag.current = { x: event.clientX, at: performance.now() };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+  const handleShelfPointerUp = event => {
+    if (!shelfDrag.current) return;
+    const delta = event.clientX - shelfDrag.current.x;
+    const elapsed = Math.max(1, performance.now() - shelfDrag.current.at);
+    if (Math.abs(delta) > 28 || Math.abs(delta / elapsed) > .6) moveShelf(delta < 0 ? 1 : -1);
+    shelfDrag.current = null;
+  };
+  const selectShelfDevice = (device, index) => {
+    if (index !== activeIndex) setActiveIndex(index);
+    else handleDeviceClick(device);
   };
 
   const handleDecision = (choice) => {
@@ -80,7 +101,7 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
         {/* Scene */}
         {phase === 'scene' && !showPuzzle && (
           <div className="tech-district-workspace">
-            <div className="tech-device-panel" style={{
+            <div className={`tech-device-panel${reduceEffects ? ' tech-flat-shelf' : ''}`} style={{
               background: 'var(--bg-card)',
               border: '1px solid var(--border-card)',
               borderRadius: 'var(--radius-xl)',
@@ -99,18 +120,19 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
               </p>
 
               {/* Device Grid */}
-              <div className="tech-device-grid" style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
-                gap: '1rem',
-              }}>
-                {techDevices.map(device => {
+              <div className="tech-device-grid tech-device-shelf" onPointerDown={handleShelfPointerDown} onPointerUp={handleShelfPointerUp} onPointerCancel={() => { shelfDrag.current = null; }} style={{ '--shelf-tilt-x': `${tilt.x * 2}deg`, '--shelf-tilt-y': `${tilt.y * -2}deg` }}>
+                {!reduceEffects && Array.from({ length: 18 }, (_, i) => <i key={`firefly-${i}`} className="tech-firefly" style={{ left: `${(i * 47 + 9) % 96}%`, top: `${(i * 31 + 11) % 88}%`, animationDelay: `${(i % 7) * -0.7}s` }} />)}
+                <button className="tech-shelf-arrow tech-shelf-prev" aria-label="Previous device" onClick={() => moveShelf(-1)} disabled={activeIndex === 0}><ChevronLeft size={19} /></button>
+                <button className="tech-shelf-arrow tech-shelf-next" aria-label="Next device" onClick={() => moveShelf(1)} disabled={activeIndex === techDevices.length - 1}><ChevronRight size={19} /></button>
+                {techDevices.map((device, index) => {
                   const done = completedDevices[device.id];
                   const doneData = done;
+                  const offset = index - activeIndex;
+                  const centered = offset === 0;
                   return (
                     <div
                       key={device.id}
-                      onClick={() => !done && handleDeviceClick(device)}
+                      onClick={() => !done && selectShelfDevice(device, index)}
                       className="tech-device-card"
                       style={{
                         background: done
@@ -125,10 +147,16 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
                         cursor: done ? 'default' : 'pointer',
                         transition: 'all 0.2s',
                         position: 'relative',
-                        animation: !done ? 'glow-pulse 3s ease-in-out infinite' : 'none',
+                        '--shelf-offset': offset,
+                        '--shelf-x': `${offset * 105}%`,
+                        '--shelf-rotate': `${offset * -24}deg`,
+                        '--shelf-depth': `${Math.max(-1, Math.min(1, Math.abs(offset))) * -92}px`,
+                        '--shelf-scale': centered ? 1 : .76,
+                        '--shelf-brightness': centered ? 1 : .58,
+                        '--shelf-opacity': Math.abs(offset) > 2 ? .25 : 1,
+                        zIndex: 10 - Math.abs(offset),
+                        animation: 'none',
                       }}
-                      onMouseEnter={e => { if (!done) e.currentTarget.style.borderColor = 'var(--accent-green)'; }}
-                      onMouseLeave={e => { if (!done) e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; }}
                       tabIndex={done ? -1 : 0}
                       role="button"
                       aria-label={`Inspect ${device.name}`}
@@ -142,7 +170,7 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
                           }
                         </div>
                       )}
-                      <div style={{ marginBottom: '0.25rem', display: 'grid', placeItems: 'center' }}><DeviceIllustration device={device} size={76} /></div>
+                      <div style={{ marginBottom: '0.25rem', display: 'grid', placeItems: 'center' }}><DeviceIllustration device={device} size={centered ? 96 : 76} /></div>
                       <div style={{
                         fontSize: '0.8rem',
                         fontWeight: 600,
@@ -159,7 +187,7 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
                           color: 'var(--accent-green)',
                           letterSpacing: '0.05em',
                         }}>
-                          TAP TO INSPECT
+                          {centered ? 'TAP TO INSPECT' : 'TAP TO SELECT'}
                         </div>
                       )}
                       {done && (
