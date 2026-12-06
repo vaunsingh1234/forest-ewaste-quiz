@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, CheckCircle, AlertCircle } from 'lucide-react';
 import { repairLabDevices } from '../data/devices';
 import { successHaptic, warningHaptic } from '../utils/haptics';
+import { RepairIcon } from '../components/ZoneIcons';
 
 const DEVICE_INSPECTION_DATA = {
   'repair-phone': {
@@ -120,8 +121,8 @@ export default function RepairLab({ gameState, recordDecision, onComplete, navig
           </button>
           <div>
             <div className="data-label">LOCATION 03</div>
-            <h1 style={{ fontSize: '1.25rem', fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }}>
-              🔧 REPAIR LAB
+            <h1 style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', fontSize: '1.25rem', fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }}>
+              <RepairIcon size={24} /> REPAIR LAB
             </h1>
           </div>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

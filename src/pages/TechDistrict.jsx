@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, X, AlertTriangle, CheckCircle, Zap } from 'lucide-react';
 import { devices } from '../data/devices';
 import { successHaptic, warningHaptic } from '../utils/haptics';
+import { TechIcon } from '../components/ZoneIcons';
 
 const DECISION_LABELS = {
   repair: { label: 'REPAIR', color: 'var(--accent-green)', desc: 'Fix and continue using' },
@@ -63,8 +64,8 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
           </button>
           <div>
             <div className="data-label">LOCATION 01</div>
-            <h1 style={{ fontSize: '1.25rem', fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }}>
-              🏢 TECH DISTRICT
+            <h1 style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', fontSize: '1.25rem', fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }}>
+              <TechIcon size={24} /> TECH DISTRICT
             </h1>
           </div>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

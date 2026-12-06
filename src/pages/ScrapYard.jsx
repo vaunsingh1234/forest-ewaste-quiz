@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, AlertTriangle, CheckCircle, X } from 'lucide-react';
+import { ScrapIcon } from '../components/ZoneIcons';
 
 const HAZARDS = [
   {
@@ -86,8 +87,8 @@ export default function ScrapYard({ gameState, updateState, onComplete, navigate
           </button>
           <div>
             <div className="data-label">LOCATION 04</div>
-            <h1 style={{ fontSize: '1.25rem', fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }}>
-              ⚠️ SCRAP YARD
+            <h1 style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', fontSize: '1.25rem', fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }}>
+              <ScrapIcon size={24} /> SCRAP YARD
             </h1>
           </div>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

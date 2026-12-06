@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { successHaptic, warningHaptic } from '../utils/haptics';
 import { ChevronLeft, ChevronRight, Shield, AlertTriangle } from 'lucide-react';
+import { ResidentialIcon } from '../components/ZoneIcons';
 
 // Puzzle 2: Recycling Code Breaker
 const CODE_SYMBOLS = [
@@ -45,8 +46,8 @@ export default function ResidentialBlock({ gameState, recordDecision, completePu
           </button>
           <div>
             <div className="data-label">LOCATION 02</div>
-            <h1 style={{ fontSize: '1.25rem', fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }}>
-              🏘️ RESIDENTIAL BLOCK
+            <h1 style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', fontSize: '1.25rem', fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }}>
+              <ResidentialIcon size={24} /> RESIDENTIAL BLOCK
             </h1>
           </div>
           <div style={{ marginLeft: 'auto' }}>

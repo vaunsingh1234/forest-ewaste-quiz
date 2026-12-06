@@ -9,6 +9,7 @@ import { DEFAULT_AVATAR } from '../data/avatars';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { devices, repairLabDevices, sortingItems } from '../data/devices';
 import { useTilt } from '../hooks/useTilt';
+import { ZoneIcon, LockedVineIcon } from '../components/ZoneIcons';
 
 const QUEST_METADATA = {
   'tech-district': {
@@ -45,47 +46,47 @@ const QUEST_METADATA = {
 
 const MAP_COORDINATES = {
   'tech-district': {
-    x: 30.5,
-    y: 33.5,
+    x: 27,
+    y: 35,
     zone: 1,
-    badgeText: 'TECH DISTRICT',
-    subtext: 'Cyber Spires & Solar Arrays',
+    label: 'TECH',
+    labelSide: 'left',
     color: '#38bdf8',
     glow: 'rgba(56, 189, 248, 0.6)',
   },
   'residential-block': {
-    x: 52,
+    x: 51,
     y: 28,
     zone: 2,
-    badgeText: 'RESIDENTIAL BLOCK',
-    subtext: 'Vertical Garden Towers',
+    label: 'HOMES',
+    labelSide: 'above',
     color: '#4ade80',
     glow: 'rgba(74, 222, 128, 0.6)',
   },
   'repair-lab': {
-    x: 68.5,
-    y: 34,
+    x: 70,
+    y: 35,
     zone: 3,
-    badgeText: 'REPAIR LAB',
-    subtext: 'Bio-Workshop & Antenna Domes',
+    label: 'REPAIR',
+    labelSide: 'right',
     color: '#c084fc',
     glow: 'rgba(192, 132, 252, 0.6)',
   },
   'scrap-yard': {
-    x: 85,
-    y: 49,
+    x: 86,
+    y: 51,
     zone: 4,
-    badgeText: 'SCRAP YARD',
-    subtext: 'Heavy Cranes & Metal Dunes',
+    label: 'SCRAP',
+    labelSide: 'below',
     color: '#f59e0b',
     glow: 'rgba(245, 158, 11, 0.6)',
   },
   'recycling-center': {
-    x: 61.5,
-    y: 68.5,
+    x: 63,
+    y: 72,
     zone: 5,
-    badgeText: 'RECYCLING CENTER',
-    subtext: 'Circular Dome & Crystal Falls',
+    label: 'RECYCLE',
+    labelSide: 'left',
     color: '#00d68f',
     glow: 'rgba(0, 214, 143, 0.7)',
   },
@@ -95,22 +96,22 @@ const CONDUIT_PATHS = [
   {
     fromId: 'tech-district',
     toId: 'residential-block',
-    d: 'M 30.5 33.5 C 37 38, 45 32, 52 28',
+    d: 'M 27 35 C 35 40, 43 30, 51 28',
   },
   {
     fromId: 'residential-block',
     toId: 'repair-lab',
-    d: 'M 52 28 C 58 31, 63 33, 68.5 34',
+    d: 'M 51 28 C 58 32, 64 33, 70 35',
   },
   {
     fromId: 'repair-lab',
     toId: 'scrap-yard',
-    d: 'M 68.5 34 C 74 38, 79 43, 85 49',
+    d: 'M 70 35 C 76 39, 80 45, 86 51',
   },
   {
     fromId: 'scrap-yard',
     toId: 'recycling-center',
-    d: 'M 85 49 C 78 54, 71 61, 61.5 68.5',
+    d: 'M 86 51 C 79 57, 72 65, 63 72',
   },
 ];
 
@@ -583,162 +584,47 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer, 
                     return (
                       <div
                         key={loc.id}
-                        className="city-map-waypoint"
+                        className={`city-map-waypoint ${completed ? 'waypoint-completed' : unlocked ? 'waypoint-available' : 'waypoint-locked'}`}
+                        data-zone={loc.id}
                         style={{
                           position: 'absolute',
                           left: `${coord.x}%`,
                           top: `${coord.y}%`,
+                          width: '56px',
+                          height: '56px',
                           transform: 'translate(-50%, -50%)',
                           zIndex: showTooltip ? 30 : isSelected ? 20 : 10,
                           cursor: unlocked ? 'pointer' : 'not-allowed',
+                          '--zone-color': coord.color,
+                          '--zone-glow': coord.glow,
                         }}
                         onClick={() => handleWaypointClick(loc)}
                         onMouseEnter={() => !isMobile && setHoveredLocationId(loc.id)}
                         onMouseLeave={() => !isMobile && setHoveredLocationId(null)}
                       >
-                        {/* 1. Ground Shadow & Isometric Pulse Ring */}
-                        <div style={{
-                          position: 'absolute',
-                          left: '50%',
-                          top: '18px',
-                          transform: 'translateX(-50%) rotateX(60deg)',
-                          width: '42px',
-                          height: '22px',
-                          borderRadius: '50%',
-                          background: completed
-                            ? 'radial-gradient(circle, rgba(0, 214, 143, 0.45) 0%, transparent 70%)'
-                            : unlocked
-                            ? 'radial-gradient(circle, rgba(56, 189, 248, 0.45) 0%, transparent 70%)'
-                            : 'radial-gradient(circle, rgba(0, 0, 0, 0.4) 0%, transparent 70%)',
-                          pointerEvents: 'none',
-                        }}>
-                          {unlocked && (
-                            <div
-                              className="waypoint-ground-ripple"
-                              style={{
-                                position: 'absolute',
-                                inset: 0,
-                                borderRadius: '50%',
-                                border: completed ? '2px solid #00d68f' : '2px solid #38bdf8',
-                              }}
-                            />
-                          )}
-                        </div>
-
-                        {/* 2. Vertical Light Pillar Beam */}
-                        <div style={{
-                          position: 'absolute',
-                          left: '50%',
-                          bottom: '16px',
-                          transform: 'translateX(-50%)',
-                          width: '3px',
-                          height: '36px',
-                          background: completed
-                            ? 'linear-gradient(to top, rgba(0, 214, 143, 0.8), transparent)'
-                            : unlocked
-                            ? 'linear-gradient(to top, rgba(56, 189, 248, 0.8), transparent)'
-                            : 'linear-gradient(to top, rgba(255, 255, 255, 0.15), transparent)',
-                          boxShadow: unlocked ? (completed ? '0 0 10px #00d68f' : '0 0 10px #38bdf8') : 'none',
-                          pointerEvents: 'none',
-                        }} />
-
-                        {/* 3. Floating 3D Waypoint Pin */}
-                        <div
-                          className={unlocked ? 'waypoint-float' : ''}
-                          style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            transition: 'transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                            transform: isHovered ? 'scale(1.15) translateY(-6px)' : isSelected ? 'scale(1.08)' : 'scale(1)',
-                          }}
-                        >
-                          {/* Waypoint Diamond / Badge */}
-                          <div style={{
-                            width: '44px',
-                            height: '44px',
-                            borderRadius: '14px',
-                            background: completed
-                              ? 'linear-gradient(135deg, #059669 0%, #00d68f 100%)'
-                              : unlocked
-                              ? 'linear-gradient(135deg, #0369a1 0%, #38bdf8 100%)'
-                              : 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
-                            border: completed
-                              ? '2px solid #facc15'
-                              : unlocked
-                              ? '2px solid #38bdf8'
-                              : '1.5px solid rgba(255, 255, 255, 0.2)',
-                            boxShadow: completed
-                              ? '0 0 20px rgba(0, 214, 143, 0.6), 0 8px 16px rgba(0,0,0,0.5)'
-                              : unlocked
-                              ? '0 0 22px rgba(56, 189, 248, 0.65), 0 8px 16px rgba(0,0,0,0.5)'
-                              : '0 4px 10px rgba(0,0,0,0.5)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            position: 'relative',
-                          }}>
-                            {completed ? (
-                              <CheckCircle size={22} color="#ffffff" strokeWidth={2.6} />
-                            ) : unlocked ? (
-                              <span style={{ fontSize: '1.25rem' }}>{loc.icon}</span>
-                            ) : (
-                              <Lock size={18} color="#94a3b8" />
-                            )}
-
-                            {/* Zone Number Chip on Pin */}
-                            <div style={{
-                              position: 'absolute',
-                              top: '-8px',
-                              right: '-8px',
-                              background: completed ? '#facc15' : unlocked ? '#38bdf8' : '#475569',
-                              color: completed ? '#090e1a' : '#090e1a',
-                              fontWeight: 900,
-                              fontSize: '0.625rem',
-                              fontFamily: 'var(--font-mono)',
-                              width: '18px',
-                              height: '18px',
-                              borderRadius: '50%',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              border: '1.5px solid #06150e',
-                              boxShadow: '0 2px 6px rgba(0,0,0,0.4)',
-                            }}>
-                              {coord.zone}
+                        <div className={`waypoint-ground${completed ? ' is-completed' : unlocked ? ' is-available' : ''}`} />
+                        <div className={`waypoint-beacon${unlocked && !completed ? ' waypoint-float' : ''}${isSelected ? ' is-selected' : ''}`}>
+                          {unlocked && !completed && <div className="waypoint-available-ring" />}
+                          <div className={`waypoint-hex-shell${completed ? ' is-completed' : unlocked ? ' is-available' : ' is-locked'}`}>
+                            <div className="waypoint-hex-core">
+                              {completed
+                                ? <ZoneIcon locationId={loc.id} size={34} />
+                                : unlocked
+                                ? <ZoneIcon locationId={loc.id} size={34} />
+                                : <LockedVineIcon size={34} />}
                             </div>
-                          </div>
-
-                          {/* Waypoint Label Pill */}
-                          <div style={{
-                            marginTop: '6px',
-                            background: 'rgba(6, 21, 14, 0.88)',
-                            backdropFilter: 'blur(8px)',
-                            border: isSelected
-                              ? `1px solid ${coord.color}`
-                              : '1px solid rgba(255, 255, 255, 0.18)',
-                            borderRadius: '100px',
-                            padding: '0.2rem 0.55rem',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '0.3rem',
-                            boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
-                            whiteSpace: 'nowrap',
-                          }}>
-                            <span style={{
-                              fontFamily: 'var(--font-mono)',
-                              fontSize: '0.65rem',
-                              fontWeight: 700,
-                              color: completed ? '#00d68f' : unlocked ? '#ffffff' : '#94a3b8',
-                              letterSpacing: '0.04em',
-                            }}>
-                              {loc.shortName}
-                            </span>
+                            <span className={`waypoint-number${completed ? ' is-completed' : unlocked ? ' is-available' : ' is-locked'}`}>{coord.zone}</span>
                             {completed && (
-                              <Star size={10} color="#facc15" fill="#facc15" />
+                              <svg className="waypoint-leaf-check" viewBox="0 0 28 24" aria-label="Completed">
+                                <path d="M2 14C2 5 10 1 25 2 24 14 17 22 7 21Z" fill="#facc15" stroke="#fff1a6" strokeWidth="1.2" />
+                                <path d="m8 12 4 4 8-9" fill="none" stroke="#3b2c05" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                              </svg>
                             )}
                           </div>
                         </div>
+                        <span className={`waypoint-label-pill waypoint-label-${coord.labelSide}${completed ? ' is-completed' : unlocked ? ' is-available' : ' is-locked'}`}>
+                          {coord.label}
+                        </span>
 
                         {/* 4. Interactive Floating Holographic Dossier Tooltip */}
                         {showTooltip && (
@@ -961,10 +847,9 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer, 
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: '1.4rem',
                       flexShrink: 0,
                     }}>
-                      {activeDistrict.icon}
+                      <ZoneIcon locationId={activeDistrict.id} size={30} />
                     </div>
                     <div>
                       <h2 style={{
@@ -1157,7 +1042,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer, 
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                            <span style={{ fontSize: '1.1rem' }}>{loc.icon}</span>
+                            <ZoneIcon locationId={loc.id} size={28} />
                             <div>
                               <div style={{
                                 fontSize: '0.82rem',
@@ -1194,7 +1079,7 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer, 
               <section className="city-map-bottom-sheet" aria-label="Selected district">
                 <button className="city-map-sheet-close" aria-label="Close district details" onClick={() => setShowMobileSheet(false)}><X size={18} /></button>
                 <div className="city-map-sheet-heading">
-                  <span className="city-map-sheet-icon">{activeDistrict.icon}</span>
+                  <span className="city-map-sheet-icon"><ZoneIcon locationId={activeDistrict.id} size={30} /></span>
                   <div>
                     <div className="city-map-sheet-kicker">ZONE {locations.findIndex(l => l.id === activeDistrict.id) + 1} • {activeUnlocked ? (activeCompleted ? 'CLEARED' : 'ACTIVE') : 'LOCKED'}</div>
                     <h2>{activeDistrict.name}</h2>
@@ -1373,15 +1258,17 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer, 
                     flex: 1,
                   }}>
                     <div>
-                      <div style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '0.6875rem',
-                        color: '#00d68f',
-                        letterSpacing: '0.08em',
-                        fontWeight: 600,
-                        marginBottom: '0.2rem',
-                      }}>
-                        {loc.name.toUpperCase()}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem' }}>
+                        <ZoneIcon locationId={loc.id} size={24} />
+                        <div style={{
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '0.6875rem',
+                          color: '#00d68f',
+                          letterSpacing: '0.08em',
+                          fontWeight: 600,
+                        }}>
+                          {loc.name.toUpperCase()}
+                        </div>
                       </div>
                       <h2 style={{
                         fontFamily: 'var(--font-display)',

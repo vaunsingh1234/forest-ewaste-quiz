@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, CheckCircle, X } from 'lucide-react';
 import { sortingItems } from '../data/devices';
+import { RecyclingIcon } from '../components/ZoneIcons';
 
 const BINS = [
   { id: 'reuse', label: 'REUSE', emoji: '🔄', color: 'var(--accent-green)', bg: 'rgba(0,214,143,0.08)', border: 'rgba(0,214,143,0.25)' },
@@ -90,8 +91,8 @@ export default function RecyclingCenter({ gameState, updateState, onComplete, na
           </button>
           <div>
             <div className="data-label">LOCATION 05</div>
-            <h1 style={{ fontSize: '1.25rem', fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }}>
-              ♻️ RECYCLING CENTER
+            <h1 style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', fontSize: '1.25rem', fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }}>
+              <RecyclingIcon size={24} /> RECYCLING CENTER
             </h1>
           </div>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: '0.75rem', alignItems: 'center' }}>

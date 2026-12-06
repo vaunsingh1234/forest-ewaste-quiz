@@ -1375,8 +1375,123 @@ h1, h2, h3, h4, h5, h6 {
   animation: beaconFloat 3s ease-in-out infinite;
 }
 
+.city-map-waypoint { min-width: 56px; min-height: 56px; }
+.waypoint-ground {
+  position: absolute;
+  z-index: -1;
+  left: 8px;
+  right: 8px;
+  bottom: -4px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--zone-glow), transparent 72%);
+  transform: rotateX(58deg);
+  opacity: .55;
+}
+.waypoint-ground.is-available { opacity: .9; }
+.waypoint-ground.is-completed { background: radial-gradient(ellipse, rgba(250,204,21,.55), transparent 72%); opacity: .8; }
+.waypoint-beacon {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  transition: transform 160ms ease-out;
+}
+.waypoint-beacon.is-selected { transform: scale(1.06); }
+.waypoint-available-ring,
+.waypoint-hex-shell {
+  clip-path: polygon(25% 2%, 75% 2%, 98% 30%, 91% 77%, 50% 100%, 9% 77%, 2% 30%);
+}
+.waypoint-available-ring {
+  position: absolute;
+  inset: -5px;
+  border: 2px solid var(--zone-color);
+  filter: drop-shadow(0 0 5px var(--zone-color));
+  opacity: .82;
+  animation: zoneRingPulse 2.8s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+@keyframes zoneRingPulse {
+  0%, 100% { opacity: .48; transform: scale(.94); }
+  50% { opacity: .95; transform: scale(1.08); }
+}
+.waypoint-hex-shell {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  padding: 3px;
+  background: var(--zone-color);
+  filter: drop-shadow(0 5px 8px rgba(0,0,0,.5));
+}
+.waypoint-hex-shell.is-available { box-shadow: 0 0 15px var(--zone-glow); }
+.waypoint-hex-shell.is-completed {
+  background: #facc15;
+  filter: drop-shadow(0 0 9px rgba(250,204,21,.6));
+}
+.waypoint-hex-shell.is-locked { background: #64748b; }
+.waypoint-hex-core {
+  position: absolute;
+  inset: 3px;
+  clip-path: polygon(25% 2%, 75% 2%, 98% 30%, 91% 77%, 50% 100%, 9% 77%, 2% 30%);
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, rgba(4,22,15,.96), rgba(10,35,25,.98));
+}
+.waypoint-hex-shell.is-locked .waypoint-hex-core { background: linear-gradient(145deg, #273244, #101925); }
+.waypoint-hex-shell.is-completed .waypoint-hex-core { background: linear-gradient(145deg, #3a3214, #171c14); }
+.waypoint-number {
+  position: absolute;
+  top: -3px;
+  right: -2px;
+  z-index: 3;
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #06150e;
+  border-radius: 50%;
+  color: #06150e;
+  background: var(--zone-color);
+  box-shadow: 0 2px 6px rgba(0,0,0,.42);
+  font: 900 10px var(--font-mono);
+}
+.waypoint-number.is-completed { background: #facc15; }
+.waypoint-number.is-locked { background: #64748b; color: #e2e8f0; }
+.waypoint-leaf-check { position: absolute; z-index: 4; right: -6px; bottom: -2px; width: 25px; height: 22px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+.waypoint-label-pill {
+  position: absolute;
+  z-index: 2;
+  padding: 4px 7px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px;
+  background: rgba(4,16,11,.94);
+  color: #d1fae5;
+  box-shadow: 0 3px 8px rgba(0,0,0,.45);
+  white-space: nowrap;
+  font: 800 9px/1.15 var(--font-mono);
+  letter-spacing: .06em;
+  pointer-events: none;
+}
+.waypoint-label-pill.is-available { border-color: color-mix(in srgb, var(--zone-color) 68%, transparent); color: var(--zone-color); }
+.waypoint-label-pill.is-completed { border-color: rgba(250,204,21,.75); color: #fde68a; }
+.waypoint-label-pill.is-locked { color: #94a3b8; }
+.waypoint-label-left { right: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
+.waypoint-label-right { left: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
+.waypoint-label-above { left: 50%; bottom: calc(100% + 5px); transform: translateX(-50%); }
+.waypoint-label-below { left: 50%; top: calc(100% + 5px); transform: translateX(-50%); }
+
 .waypoint-ground-ripple {
   animation: beaconGroundPulse 2.4s cubic-bezier(0.1, 0.7, 0.1, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waypoint-float,
+  .waypoint-ground-ripple,
+  .waypoint-available-ring { animation: none !important; }
+  .waypoint-available-ring { opacity: .72; transform: none; }
+  .waypoint-beacon { transition: none; }
 }
 
 .tactical-scan-overlay {
