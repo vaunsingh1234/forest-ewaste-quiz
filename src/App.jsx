@@ -110,7 +110,7 @@ export default function App() {
       } else {
         setCurrentPage('home');
       }
-    }, 2500);
+    }, 4000);
     return () => clearTimeout(timeout);
   }, []);
 
