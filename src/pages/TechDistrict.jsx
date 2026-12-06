@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, AlertTriangle, CheckCircle, Zap } from 'lucide-react';
 import { devices } from '../data/devices';
-import { successHaptic, warningHaptic } from '../utils/haptics';
+import { successHaptic, warningHaptic, tapHaptic } from '../utils/haptics';
 import { TechIcon } from '../components/ZoneIcons';
 import { DeviceIllustration } from '../components/DeviceIllustrations';
 import { useTilt } from '../hooks/useTilt';
@@ -19,6 +19,7 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
   const [decisionResult, setDecisionResult] = useState(null);
   const [completedDevices, setCompletedDevices] = useState({});
   const [showPuzzle, setShowPuzzle] = useState(false);
+  const [puzzlePanelExpanded, setPuzzlePanelExpanded] = useState(true);
   const [puzzleSolved, setPuzzleSolved] = useState(gameState.completedPuzzles.includes('circuit-puzzle'));
   const [activeIndex, setActiveIndex] = useState(0);
   const shelfDrag = useRef(null);
@@ -31,13 +32,14 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
     if (completedDevices[device.id]) return;
     setSelectedDevice(device);
     setPhase('inspect');
+    if (device.hazardLevel === 'HIGH') warningHaptic();
+    else tapHaptic();
     markDeviceInspected(device.id);
   };
 
-  const moveShelf = direction => setActiveIndex(index => Math.max(0, Math.min(techDevices.length - 1, index + direction)));
+  const moveShelf = direction => setActiveIndex(index => (index + direction + techDevices.length) % techDevices.length);
   const handleShelfPointerDown = event => {
     shelfDrag.current = { x: event.clientX, at: performance.now() };
-    event.currentTarget.setPointerCapture?.(event.pointerId);
   };
   const handleShelfPointerUp = event => {
     if (!shelfDrag.current) return;
@@ -122,12 +124,13 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
               {/* Device Grid */}
               <div className="tech-device-grid tech-device-shelf" onPointerDown={handleShelfPointerDown} onPointerUp={handleShelfPointerUp} onPointerCancel={() => { shelfDrag.current = null; }} style={{ '--shelf-tilt-x': `${tilt.x * 2}deg`, '--shelf-tilt-y': `${tilt.y * -2}deg` }}>
                 {!reduceEffects && Array.from({ length: 18 }, (_, i) => <i key={`firefly-${i}`} className="tech-firefly" style={{ left: `${(i * 47 + 9) % 96}%`, top: `${(i * 31 + 11) % 88}%`, animationDelay: `${(i % 7) * -0.7}s` }} />)}
-                <button className="tech-shelf-arrow tech-shelf-prev" aria-label="Previous device" onClick={() => moveShelf(-1)} disabled={activeIndex === 0}><ChevronLeft size={19} /></button>
-                <button className="tech-shelf-arrow tech-shelf-next" aria-label="Next device" onClick={() => moveShelf(1)} disabled={activeIndex === techDevices.length - 1}><ChevronRight size={19} /></button>
+                <button className="tech-shelf-arrow tech-shelf-prev" aria-label="Previous device" onClick={() => moveShelf(-1)}><ChevronLeft size={19} /></button>
+                <button className="tech-shelf-arrow tech-shelf-next" aria-label="Next device" onClick={() => moveShelf(1)}><ChevronRight size={19} /></button>
                 {techDevices.map((device, index) => {
                   const done = completedDevices[device.id];
                   const doneData = done;
-                  const offset = index - activeIndex;
+                  const rawOffset = index - activeIndex;
+                  const offset = rawOffset > techDevices.length / 2 ? rawOffset - techDevices.length : rawOffset < -techDevices.length / 2 ? rawOffset + techDevices.length : rawOffset;
                   const centered = offset === 0;
                   return (
                     <div
@@ -214,14 +217,16 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
                 <div className="card" style={{
                   border: puzzleSolved ? '1px solid rgba(0,214,143,0.3)' : '1px solid var(--border-card)',
                 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
+                  <button className="tech-puzzle-heading" aria-expanded={puzzlePanelExpanded} onClick={() => setPuzzlePanelExpanded(value => !value)} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: puzzlePanelExpanded ? '0.75rem' : 0 }}>
                     <div style={{ fontSize: '1.5rem' }}>⚡</div>
                     <div>
                       <div className="data-label" style={{ marginBottom: '2px' }}>PUZZLE 01</div>
                       <h3 style={{ fontSize: '0.9375rem', fontWeight: 600 }}>THE BROKEN CIRCUIT</h3>
                     </div>
                     {puzzleSolved && <span className="badge badge-green" style={{ marginLeft: 'auto' }}>SOLVED</span>}
-                  </div>
+                    <ChevronRight className={puzzlePanelExpanded ? 'is-expanded' : ''} size={16} style={{ marginLeft: 'auto' }} />
+                  </button>
+                  {puzzlePanelExpanded && <>
                   <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', marginBottom: '1rem', lineHeight: 1.6 }}>
                     Identify which components must NOT be disposed of with regular waste.
                   </p>
@@ -231,6 +236,7 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
                   >
                     {puzzleSolved ? 'Review Puzzle' : 'START PUZZLE'}
                   </button>
+                  </>}
                 </div>
               </div>
 
@@ -277,7 +283,7 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
 
         {/* Inspect Panel */}
         {phase === 'inspect' && selectedDevice && (
-          <InspectPanel device={selectedDevice} onDecide={() => setPhase('decision')} onBack={handleNext} />
+          <InspectPanel device={selectedDevice} reduceEffects={reduceEffects} onDecide={() => setPhase('decision')} onBack={handleNext} />
         )}
 
         {/* Decision Panel */}
@@ -294,25 +300,32 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
   );
 }
 
-function InspectPanel({ device, onDecide, onBack }) {
+function InspectPanel({ device, onDecide, onBack, reduceEffects }) {
   const hazardColors = { red: 'var(--accent-red)', amber: 'var(--accent-amber)', green: 'var(--accent-green)' };
+  const [activeMaterial, setActiveMaterial] = useState(null);
+  const isHazardous = device.hazardLevel === 'HIGH';
+  const materials = (device.materials || []).slice(0, 4);
+  const safeDecision = Object.entries(device.decisions || {}).find(([, item]) => item.correct)?.[0];
+  const hotspots = [
+    { x: 28, y: 38 }, { x: 48, y: 67 }, { x: 68, y: 36 }, { x: 80, y: 66 },
+  ].slice(0, materials.length);
 
   return (
-    <div className="animate-fadeUp">
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
+    <div className="animate-fadeUp tech-inspect-layout">
+      <div className="tech-inspect-header" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
         <button className="btn btn-ghost btn-sm" onClick={onBack}>
           <ChevronLeft size={14} /> BACK
         </button>
         <span className="data-label">DEVICE SCAN — {device.name.toUpperCase()}</span>
       </div>
 
-      <div style={{
+      <div className="tech-inspect-grid" style={{
         display: 'grid',
         gridTemplateColumns: '1fr 1fr',
         gap: '1.5rem',
       }}>
         {/* Device visualization */}
-        <div style={{
+        <div className={`tech-inspect-visual${isHazardous ? ' tech-xray-hazard' : ''}${reduceEffects ? ' tech-inspect-static' : ''}`} style={{
           background: 'var(--bg-card)',
           border: '1px solid var(--border-card)',
           borderRadius: 'var(--radius-xl)',
@@ -324,10 +337,21 @@ function InspectPanel({ device, onDecide, onBack }) {
           gap: '1.5rem',
           position: 'relative',
           overflow: 'hidden',
-        }} className="scanline">
-          <div style={{ animation: 'float 4s ease-in-out infinite' }}>
-            <DeviceIllustration device={device} size={190} />
+        }}>
+          <div className="tech-xray-stage">
+            <DeviceIllustration className="tech-xray-art" device={device} size={190} xray />
+            <div className="tech-xray-laser" />
+            {hotspots.map((spot, index) => (
+              <button key={`${device.id}-${index}`} className={`tech-xray-hotspot${activeMaterial === index ? ' is-active' : ''}`} style={{ left: `${spot.x}%`, top: `${spot.y}%` }} aria-label={`Inspect ${materials[index]}`} onClick={() => setActiveMaterial(index)}>{index + 1}</button>
+            ))}
           </div>
+          {activeMaterial !== null && materials[activeMaterial] && (
+            <div className="tech-xray-tooltip">
+              <strong>{materials[activeMaterial]}</strong>
+              <span>{device.recoveryValue} recovery value · {device.hazardLevel} hazard</span>
+              <span>Safe route: {DECISION_LABELS[safeDecision]?.label || 'AUTHORIZED RECYCLING'}</span>
+            </div>
+          )}
           <div style={{ textAlign: 'center' }}>
             <h2 style={{ fontSize: '1.375rem', marginBottom: '0.25rem' }}>{device.name}</h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>{device.description}</p>
@@ -335,7 +359,7 @@ function InspectPanel({ device, onDecide, onBack }) {
         </div>
 
         {/* Scan data */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <div className="tech-inspect-data" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           {/* Status indicators */}
           <div style={{
             background: 'var(--bg-card)',
