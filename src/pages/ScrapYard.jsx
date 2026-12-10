@@ -46,12 +46,13 @@ const HAZARDS = [
 ];
 
 export default function ScrapYard({ gameState, updateState, onComplete, navigate, completePuzzle, onCompactTitleChange, onCompactBackChange }) {
-  const [foundHazards, setFoundHazards] = useState(new Set());
+  const [foundHazards, setFoundHazards] = useState(() => new Set(
+    gameState.foundHazardIds || HAZARDS.slice(0, gameState.hazardsFound || 0).map(hazard => hazard.id)
+  ));
   const [selectedHazard, setSelectedHazard] = useState(null);
-  const [showRoute, setShowRoute] = useState(false);
   const [routeChoice, setRouteChoice] = useState(null);
   const [routeAnswered, setRouteAnswered] = useState(false);
-  const [phase, setPhase] = useState('investigation'); // investigation | route | complete
+  const [phase, setPhase] = useState(() => gameState.scrapRouteSolved ? 'complete' : 'investigation'); // investigation | route | complete
   useEffect(() => {
     onCompactTitleChange?.(phase === 'route' ? 'SAFE ROUTE' : '');
     onCompactBackChange?.(phase === 'investigation' ? () => navigate('map') : () => setPhase('investigation'));
@@ -69,6 +70,7 @@ export default function ScrapYard({ gameState, updateState, onComplete, navigate
       updateState(prev => ({
         ...prev,
         hazardsFound: newFound.size,
+        foundHazardIds: [...newFound],
         score: prev.score + 25,
       }));
     }
@@ -77,8 +79,10 @@ export default function ScrapYard({ gameState, updateState, onComplete, navigate
   const handleRouteSubmit = () => {
     setRouteAnswered(true);
     if (routeChoice === 'option-b') {
-      completePuzzle('scrap-yard');
-      updateState(prev => ({ ...prev, score: prev.score + 100 }));
+      if (!gameState.completedPuzzles.includes('scrap-yard')) {
+        completePuzzle('scrap-yard');
+        updateState(prev => ({ ...prev, score: prev.score + 100, scrapRouteSolved: true }));
+      }
     }
   };
 
@@ -363,8 +367,14 @@ export default function ScrapYard({ gameState, updateState, onComplete, navigate
                         : 'Unauthorized processing is dangerous, illegal, and causes serious environmental harm. Always use certified e-waste collection channels.'}
                     </p>
                   </div>
-                  <button className="btn btn-primary" onClick={() => setPhase('complete')}>
-                    {routeChoice === 'option-b' ? 'SECURE ZONE (+100 pts)' : 'CONTINUE'} <ChevronRight size={14} />
+                  <button
+                    className={routeChoice === 'option-b' ? 'btn btn-primary' : 'btn btn-secondary'}
+                    onClick={() => {
+                      if (routeChoice === 'option-b') setPhase('complete');
+                      else { setRouteAnswered(false); setRouteChoice(null); }
+                    }}
+                  >
+                    {routeChoice === 'option-b' ? 'SECURE ZONE (+100 pts)' : 'TRY AGAIN'} <ChevronRight size={14} />
                   </button>
                 </div>
               )}

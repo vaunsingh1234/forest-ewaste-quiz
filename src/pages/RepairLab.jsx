@@ -47,8 +47,14 @@ const DEVICE_INSPECTION_DATA = {
 };
 
 export default function RepairLab({ gameState, recordDecision, onComplete, navigate, updateState }) {
-  const [currentDeviceIndex, setCurrentDeviceIndex] = useState(0);
-  const [decisions, setDecisions] = useState({});
+  const savedRepairDecisions = Object.fromEntries(
+    (gameState.decisions || [])
+      .filter(decision => repairLabDevices.some(device => device.id === decision.deviceId))
+      .map(decision => [decision.deviceId, decision.choice])
+  );
+  const firstUnfinishedIndex = repairLabDevices.findIndex(item => !savedRepairDecisions[item.id]);
+  const [currentDeviceIndex, setCurrentDeviceIndex] = useState(firstUnfinishedIndex < 0 ? 0 : firstUnfinishedIndex);
+  const [decisions, setDecisions] = useState(savedRepairDecisions);
   const [activeClues, setActiveClues] = useState({});
   const [selectedOption, setSelectedOption] = useState(null);
   const [showResult, setShowResult] = useState(false);
@@ -81,6 +87,21 @@ export default function RepairLab({ gameState, recordDecision, onComplete, navig
     else if (choiceKey === 'option-d') internalChoice = 'recycle';
 
     const isRepair = internalChoice === 'repair';
+    const priorChoice = decisions[device.id];
+    if (priorChoice) {
+      const priorOption = ({ garbage: 'option-a', replace: 'option-b', repair: 'option-c', recycle: 'option-d' })[priorChoice];
+      const priorRepair = priorChoice === 'repair';
+      setLastDecision({
+        choice: priorChoice,
+        choiceKey: priorOption,
+        impact: priorRepair ? device.ecoRepair : device.ecoReplace,
+        feedback: priorRepair ? device.repairFeedback : device.replaceFeedback,
+        isRepair: priorRepair,
+      });
+      setSelectedOption(null);
+      setShowResult(true);
+      return;
+    }
     (isRepair ? successHaptic : warningHaptic)();
     const impact = isRepair ? device.ecoRepair : device.ecoReplace;
     const feedback = isRepair ? device.repairFeedback : device.replaceFeedback;
@@ -104,9 +125,9 @@ export default function RepairLab({ gameState, recordDecision, onComplete, navig
     setShowResult(false);
     setSelectedOption(null);
     setLastDecision(null);
-    if (currentDeviceIndex < repairLabDevices.length - 1) {
-      setCurrentDeviceIndex(prev => prev + 1);
-    }
+    let nextIndex = currentDeviceIndex + 1;
+    while (nextIndex < repairLabDevices.length && decisions[repairLabDevices[nextIndex].id]) nextIndex += 1;
+    if (nextIndex < repairLabDevices.length) setCurrentDeviceIndex(nextIndex);
   };
 
   const currentClues = activeClues[device.id] || {};

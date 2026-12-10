@@ -13,11 +13,15 @@ const DECISION_LABELS = {
   garbage: { label: 'REGULAR GARBAGE', color: 'var(--accent-red)', desc: 'Throw in normal bin' },
 };
 
-export default function TechDistrict({ gameState, recordDecision, markDeviceInspected, completePuzzle, onComplete, navigate, addEasterEgg, reduceEffects = false, onCompactTitleChange, onCompactBackChange }) {
+export default function TechDistrict({ gameState, updateState, recordDecision, markDeviceInspected, completePuzzle, onComplete, navigate, addEasterEgg, reduceEffects = false, onCompactTitleChange, onCompactBackChange }) {
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [phase, setPhase] = useState('scene'); // scene | inspect | decision | result | puzzle
   const [decisionResult, setDecisionResult] = useState(null);
-  const [completedDevices, setCompletedDevices] = useState({});
+  const [completedDevices, setCompletedDevices] = useState(() => Object.fromEntries(
+    (gameState.decisions || [])
+      .filter(decision => devices.some(device => device.location === 'tech-district' && device.id === decision.deviceId))
+      .map(decision => [decision.deviceId, { choice: decision.choice, correct: decision.correct }])
+  ));
   const [showPuzzle, setShowPuzzle] = useState(false);
   const [puzzlePanelExpanded, setPuzzlePanelExpanded] = useState(true);
   const [puzzleSolved, setPuzzleSolved] = useState(gameState.completedPuzzles.includes('circuit-puzzle'));
@@ -281,8 +285,13 @@ export default function TechDistrict({ gameState, recordDecision, markDeviceInsp
         {/* Circuit Puzzle */}
         {showPuzzle && (
           <CircuitPuzzle
+            savedPlacements={gameState.circuitPuzzlePlacements || {}}
+            savePlacements={placements => updateState(prev => ({ ...prev, circuitPuzzlePlacements: placements }))}
             onSolve={() => {
-              completePuzzle('circuit-puzzle');
+              if (!gameState.completedPuzzles.includes('circuit-puzzle')) {
+                completePuzzle('circuit-puzzle');
+                updateState(prev => ({ ...prev, score: prev.score + 130 }));
+              }
               setPuzzleSolved(true);
               setShowPuzzle(false);
             }}
@@ -316,8 +325,10 @@ function InspectPanel({ device, onDecide, onBack, reduceEffects }) {
   const isHazardous = device.hazardLevel === 'HIGH';
   const materials = (device.materials || []).slice(0, 4);
   const safeDecision = Object.entries(device.decisions || {}).find(([, item]) => item.correct)?.[0];
+  // The illustrations occupy the centre of the scan stage; stagger paired
+  // targets across the device silhouette so all four stay inside the artwork.
   const hotspots = [
-    { x: 28, y: 38 }, { x: 48, y: 67 }, { x: 68, y: 36 }, { x: 80, y: 66 },
+    { x: 40, y: 35 }, { x: 60, y: 52 }, { x: 40, y: 69 }, { x: 60, y: 82 },
   ].slice(0, materials.length);
 
   return (
@@ -588,7 +599,7 @@ function ResultPanel({ device, result, onNext }) {
 
   return (
     <div className="animate-scaleIn">
-      <div style={{
+      <div className="tech-result-card" style={{
         maxWidth: '600px',
         margin: '0 auto',
         background: 'var(--bg-card)',
@@ -596,6 +607,7 @@ function ResultPanel({ device, result, onNext }) {
         borderRadius: 'var(--radius-xl)',
         padding: '2rem',
       }}>
+        <div className="tech-result-scroll">
         {/* Result header */}
         <div style={{
           display: 'flex',
@@ -713,9 +725,12 @@ function ResultPanel({ device, result, onNext }) {
           })}
         </div>
 
+        </div>
+        <div className="tech-result-footer">
         <button className="btn btn-primary w-full" onClick={onNext}>
           CONTINUE INVESTIGATION <ChevronRight size={14} />
         </button>
+        </div>
       </div>
     </div>
   );
@@ -730,8 +745,8 @@ const CIRCUIT_COMPONENTS = [
   { id: 'plastic', name: 'Plastic Casing', emoji: '⬜', category: 'recoverable', reason: 'Recyclable plastics — goes to plastic stream' },
 ];
 
-function CircuitPuzzle({ onSolve, onClose, solved }) {
-  const [placements, setPlacements] = useState({});
+function CircuitPuzzle({ onSolve, onClose, solved, savedPlacements = {}, savePlacements }) {
+  const [placements, setPlacements] = useState(savedPlacements);
   const [selectedComponentId, setSelectedComponentId] = useState(null);
   const [activeDragId, setActiveDragId] = useState(null);
   const [dragOver, setDragOver] = useState(null);
@@ -799,7 +814,9 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
     if (!component) return;
 
     const correct = component.category === zone;
-    setPlacements(prev => ({ ...prev, [id]: zone }));
+    const newPlacements = { ...placements, [id]: zone };
+    setPlacements(newPlacements);
+    savePlacements?.(newPlacements);
     setSelectedComponentId(null);
     setDragOver(null);
 
@@ -810,7 +827,6 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
       setTimeout(() => setFeedback(null), 2500);
     } else {
       successHaptic();
-      const newPlacements = { ...placements, [id]: zone };
       const allCorrect = CIRCUIT_COMPONENTS.every(c => newPlacements[c.id] === c.category);
       if (allCorrect) {
         setFeedback({ correct: true, msg: 'All components correctly sorted! Clue unlocked.' });
@@ -824,7 +840,8 @@ function CircuitPuzzle({ onSolve, onClose, solved }) {
     if (id) handlePlace(id, zone);
   };
 
-  const unplaced = CIRCUIT_COMPONENTS.filter(c => !placements[c.id]);
+  // Incorrectly placed parts stay selectable so a mistake never locks the puzzle.
+  const unplaced = CIRCUIT_COMPONENTS.filter(c => placements[c.id] !== c.category);
   const allDone = CIRCUIT_COMPONENTS.every(c => placements[c.id] === c.category);
 
   return (

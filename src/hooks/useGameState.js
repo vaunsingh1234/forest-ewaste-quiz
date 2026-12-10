@@ -65,8 +65,18 @@ const INITIAL_STATE = {
   gameStarted: false,
   emergencyMode: false,
   completedPuzzles: [],
+  circuitPuzzlePlacements: {},
   recyclingScore: 0,
   hazardsFound: 0,
+  foundHazardIds: [],
+  scrapRouteSolved: false,
+  recyclingSortedItems: {},
+  revealedMysteryCauses: [],
+  finalMysteryPhase: 'reveal',
+  finalMysteryActions: [],
+  finalMysteryReasoning: [],
+  finalMysteryComplete: false,
+  finalMysteryEvaluation: null,
   easterEggs: [],
   devicesRepaired: 0,
   devicesRecycled: 0,
@@ -106,10 +116,15 @@ export function useGameState() {
       const next = typeof updates === 'function' ? updates(prev) : { ...prev, ...updates };
       
       // Check achievements
-      const newlyUnlocked = checkAchievements(next);
+      const newlyUnlocked = [];
+      for (let pass = 0; pass < achievements.length; pass += 1) {
+        const unlockedThisPass = checkAchievements(next);
+        if (unlockedThisPass.length === 0) break;
+        newlyUnlocked.push(...unlockedThisPass);
+        next.achievements = [...(next.achievements || []), ...unlockedThisPass.map(a => a.id)];
+        next.score = (next.score || 0) + unlockedThisPass.reduce((sum, achievement) => sum + (achievement.points || 0), 0);
+      }
       if (newlyUnlocked.length > 0) {
-        const achievementIds = newlyUnlocked.map(a => a.id);
-        next.achievements = [...(next.achievements || []), ...achievementIds];
         setNewAchievements(newlyUnlocked);
         setTimeout(() => setNewAchievements([]), 5000);
       }

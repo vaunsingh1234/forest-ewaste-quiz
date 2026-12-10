@@ -11,15 +11,26 @@ const BINS = [
 ];
 
 export default function RecyclingCenter({ gameState, updateState, onComplete, navigate }) {
-  const [sorted, setSorted] = useState({});
-  const [currentItem, setCurrentItem] = useState(0);
-  const [streak, setStreak] = useState(0);
+  const savedSorted = gameState.recyclingSortedItems || {};
+  const initialCorrect = sortingItems.filter(item => savedSorted[item.id]?.correct).length;
+  const initialSortedCount = Object.keys(savedSorted).length;
+  const initialStreak = sortingItems.slice(0, sortingItems.findIndex(item => !savedSorted[item.id]) < 0
+    ? sortingItems.length
+    : sortingItems.findIndex(item => !savedSorted[item.id]))
+    .reduce((count, item) => savedSorted[item.id]?.correct ? count + 1 : 0, 0);
+  const [sorted, setSorted] = useState(savedSorted);
+  const [currentItem, setCurrentItem] = useState(() => sortingItems.findIndex(item => !savedSorted[item.id]) < 0 ? sortingItems.length : sortingItems.findIndex(item => !savedSorted[item.id]));
+  const [streak, setStreak] = useState(initialStreak);
   const [combo, setCombo] = useState(null);
-  const [correctCount, setCorrectCount] = useState(0);
-  const [totalSorted, setTotalSorted] = useState(0);
+  const [correctCount, setCorrectCount] = useState(initialCorrect);
+  const [totalSorted, setTotalSorted] = useState(initialSortedCount);
   const [showResult, setShowResult] = useState(null);
-  const [complete, setComplete] = useState(false);
+  const [complete, setComplete] = useState(initialSortedCount >= sortingItems.length);
   const [dragOver, setDragOver] = useState(null);
+  const transitionTimer = useRef(null);
+  const sortLock = useRef(false);
+
+  useEffect(() => () => clearTimeout(transitionTimer.current), []);
 
   const item = sortingItems[currentItem];
 
@@ -35,7 +46,8 @@ export default function RecyclingCenter({ gameState, updateState, onComplete, na
   };
 
   const handleSort = (binId) => {
-    if (sorted[item.id]) return;
+    if (!item || sorted[item.id] || showResult || sortLock.current) return;
+    sortLock.current = true;
     const correct = binId === item.category;
     const newStreak = correct ? streak + 1 : 0;
     const newCorrect = correct ? correctCount + 1 : correctCount;
@@ -48,15 +60,18 @@ export default function RecyclingCenter({ gameState, updateState, onComplete, na
     setShowResult({ correct, bin: binId });
 
     const currentCombo = getCurrentCombo(newStreak);
-    if (currentCombo) setCombo(currentCombo);
+    setCombo(currentCombo || null);
 
     updateState(prev => ({
       ...prev,
       score: prev.score + (correct ? 30 : 0),
       recyclingScore: newCorrect,
+      recyclingSortedItems: { ...(prev.recyclingSortedItems || {}), [item.id]: { bin: binId, correct } },
     }));
 
-    setTimeout(() => {
+    clearTimeout(transitionTimer.current);
+    transitionTimer.current = setTimeout(() => {
+      sortLock.current = false;
       setShowResult(null);
       if (currentItem < sortingItems.length - 1) {
         setCurrentItem(prev => prev + 1);

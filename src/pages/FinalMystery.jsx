@@ -113,25 +113,27 @@ const REASONING_OPTIONS = [
 const TOTAL_BUDGET = 10000;
 
 export default function FinalMystery({ gameState, updateState, onComplete }) {
-  const [phase, setPhase] = useState('reveal'); // 'reveal' | 'action-plan' | 'result'
-  const [selectedActions, setSelectedActions] = useState([]);
-  const [selectedReasoning, setSelectedReasoning] = useState([]);
-  const [revealedCauses, setRevealedCauses] = useState([]);
+  const [phase, setPhase] = useState(() => gameState.finalMysteryComplete ? 'result' : gameState.finalMysteryPhase || 'reveal'); // 'reveal' | 'action-plan' | 'result'
+  const [selectedActions, setSelectedActions] = useState(() => gameState.finalMysteryActions || []);
+  const [selectedReasoning, setSelectedReasoning] = useState(() => gameState.finalMysteryReasoning || []);
+  const [revealedCauses, setRevealedCauses] = useState(() => gameState.revealedMysteryCauses || []);
   const [validationError, setValidationError] = useState(null);
-  const [evaluationResult, setEvaluationResult] = useState(null);
+  const [evaluationResult, setEvaluationResult] = useState(() => gameState.finalMysteryEvaluation || null);
 
   // Stats derived from game state
-  const inspectedCount = gameState?.inspectedDevices?.length || 6;
-  const repairedCount = gameState?.devicesRepaired || 3;
-  const donatedCount = gameState?.devicesDonated || 2;
-  const hazardsCount = gameState?.hazardsFound || 4;
-  const recycledCount = gameState?.devicesRecycled || 3;
+  const inspectedCount = gameState?.inspectedDevices?.length || 0;
+  const repairedCount = gameState?.devicesRepaired || 0;
+  const donatedCount = gameState?.devicesDonated || 0;
+  const hazardsCount = gameState?.hazardsFound || 0;
+  const recycledCount = gameState?.devicesRecycled || 0;
 
   const handleRevealCause = (id) => {
-    if (!revealedCauses.includes(id)) {
-      setRevealedCauses(prev => [...prev, id]);
-      updateState(prev => ({ ...prev, score: (prev?.score || 0) + 20 }));
-    }
+    setRevealedCauses(prev => prev.includes(id) ? prev : [...prev, id]);
+    updateState(prev => {
+      const revealed = prev.revealedMysteryCauses || [];
+      if (revealed.includes(id)) return prev;
+      return { ...prev, revealedMysteryCauses: [...revealed, id], score: (prev?.score || 0) + 20 };
+    });
   };
 
   const allRevealed = revealedCauses.length >= MYSTERY_CAUSES.length;
@@ -146,22 +148,18 @@ export default function FinalMystery({ gameState, updateState, onComplete }) {
   const toggleAction = (id) => {
     setValidationError(null);
     setSelectedActions(prev => {
-      if (prev.includes(id)) {
-        return prev.filter(item => item !== id);
-      } else {
-        return [...prev, id];
-      }
+      const next = prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id];
+      updateState(state => ({ ...state, finalMysteryActions: next, finalMysteryPhase: 'action-plan' }));
+      return next;
     });
   };
 
   const toggleReasoning = (id) => {
     setValidationError(null);
     setSelectedReasoning(prev => {
-      if (prev.includes(id)) {
-        return prev.filter(r => r !== id);
-      } else {
-        return [...prev, id];
-      }
+      const next = prev.includes(id) ? prev.filter(r => r !== id) : [...prev, id];
+      updateState(state => ({ ...state, finalMysteryReasoning: next, finalMysteryPhase: 'action-plan' }));
+      return next;
     });
   };
 
@@ -300,15 +298,7 @@ export default function FinalMystery({ gameState, updateState, onComplete }) {
 
     const bonusPoints = Math.round(overallImpact * 2.5);
 
-    updateState(prev => ({
-      ...prev,
-      score: (prev?.score || 0) + bonusPoints + 150,
-      ecoImpact: Math.min(100, (prev?.ecoImpact || 0) + Math.round(overallImpact * 0.2)),
-      resourceRecovery: Math.min(100, (prev?.resourceRecovery || 0) + Math.round(recoveryScore * 0.2)),
-      cityRisk: Math.max(0, (prev?.cityRisk || 50) - Math.round(safetyScore * 0.25)),
-    }));
-
-    setEvaluationResult({
+    const evaluation = {
       budgetSpent: totalCost,
       problemCoverage,
       safetyCoverage: safetyScore,
@@ -318,7 +308,22 @@ export default function FinalMystery({ gameState, updateState, onComplete }) {
       strongDecisions,
       weakAreas,
       missedOpportunities,
+    };
+    updateState(prev => {
+      if (prev.finalMysteryComplete) return prev;
+      return {
+        ...prev,
+        score: (prev?.score || 0) + bonusPoints + 150,
+        ecoImpact: Math.min(100, (prev?.ecoImpact || 0) + Math.round(overallImpact * 0.2)),
+        resourceRecovery: Math.min(100, (prev?.resourceRecovery || 0) + Math.round(recoveryScore * 0.2)),
+        cityRisk: Math.max(0, (prev?.cityRisk || 50) - Math.round(safetyScore * 0.25)),
+        finalMysteryComplete: true,
+        finalMysteryPhase: 'result',
+        finalMysteryEvaluation: evaluation,
+      };
     });
+
+    setEvaluationResult(evaluation);
 
     setPhase('result');
   };
@@ -438,7 +443,7 @@ export default function FinalMystery({ gameState, updateState, onComplete }) {
               )}
 
               {allRevealed && (
-                <button className="btn btn-primary" onClick={() => setPhase('action-plan')}>
+                <button className="btn btn-primary" onClick={() => { setPhase('action-plan'); updateState(prev => ({ ...prev, finalMysteryPhase: 'action-plan' })); }}>
                   PROCEED TO ACTION PLAN DESIGN <ChevronRight size={14} />
                 </button>
               )}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { successHaptic, warningHaptic } from '../utils/haptics';
 import { ChevronLeft, ChevronRight, Shield, AlertTriangle } from 'lucide-react';
 import { ResidentialIcon } from '../components/ZoneIcons';
@@ -29,7 +29,7 @@ const WIPE_STEPS = [
   { label: 'DEVICE READY FOR RECYCLING', duration: 0, final: true },
 ];
 
-export default function ResidentialBlock({ gameState, recordDecision, completePuzzle, onComplete, navigate, onCompactTitleChange, onCompactBackChange }) {
+export default function ResidentialBlock({ gameState, updateState, recordDecision, completePuzzle, onComplete, navigate, onCompactTitleChange, onCompactBackChange }) {
   const [phase, setPhase] = useState('scene'); // scene | code-puzzle | data-puzzle | complete
   const [codePuzzleSolved, setCodePuzzleSolved] = useState(gameState.completedPuzzles.includes('recycling-code'));
   const [dataPuzzleSolved, setDataPuzzleSolved] = useState(gameState.completedPuzzles.includes('data-wipe'));
@@ -186,7 +186,10 @@ export default function ResidentialBlock({ gameState, recordDecision, completePu
         {phase === 'code-puzzle' && (
           <RecyclingCodePuzzle
             onSolve={() => {
-              completePuzzle('recycling-code');
+              if (!gameState.completedPuzzles.includes('recycling-code')) {
+                completePuzzle('recycling-code');
+                updateState(prev => ({ ...prev, score: prev.score + 100 }));
+              }
               setCodePuzzleSolved(true);
               setPhase('scene');
             }}
@@ -198,7 +201,10 @@ export default function ResidentialBlock({ gameState, recordDecision, completePu
         {phase === 'data-puzzle' && (
           <DataSecurityPuzzle
             onSolve={() => {
-              completePuzzle('data-wipe');
+              if (!gameState.completedPuzzles.includes('data-wipe')) {
+                completePuzzle('data-wipe');
+                updateState(prev => ({ ...prev, score: prev.score + 120 }));
+              }
               setDataPuzzleSolved(true);
               setPhase('scene');
             }}
@@ -410,6 +416,9 @@ function DataSecurityPuzzle({ onSolve, onBack, solved }) {
   const [wiping, setWiping] = useState(false);
   const [wipeStep, setWipeStep] = useState(0);
   const [wipeComplete, setWipeComplete] = useState(false);
+  const wipeTimers = useRef([]);
+
+  useEffect(() => () => wipeTimers.current.forEach(clearTimeout), []);
 
   const actions = [
     { id: 'throw', label: 'A. Throw it away', correct: false },
@@ -424,15 +433,16 @@ function DataSecurityPuzzle({ onSolve, onBack, solved }) {
   };
 
   const handleStartWipe = () => {
+    if (wiping) return;
     setWiping(true);
     WIPE_STEPS.forEach((step, i) => {
       const totalDelay = WIPE_STEPS.slice(0, i).reduce((acc, s) => acc + s.duration, 0);
-      setTimeout(() => {
+      wipeTimers.current.push(setTimeout(() => {
         setWipeStep(i);
         if (step.final) {
-          setTimeout(() => setWipeComplete(true), 800);
+          wipeTimers.current.push(setTimeout(() => setWipeComplete(true), 800));
         }
-      }, totalDelay + 200);
+      }, totalDelay + 200));
     });
   };
 
