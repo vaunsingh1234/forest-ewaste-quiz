@@ -1,11 +1,11 @@
 import React from 'react';
-import { Lock, ChevronRight, Sparkles } from 'lucide-react';
+import { ChevronRight, Sparkles, X } from 'lucide-react';
 
 export default function UnlockModal({ level, onEnter, onClose }) {
   if (!level) return null;
 
   return (
-    <div style={{
+    <div className="reachable-overlay" style={{
       position: 'fixed',
       inset: 0,
       background: 'rgba(5, 10, 20, 0.85)',
@@ -17,7 +17,7 @@ export default function UnlockModal({ level, onEnter, onClose }) {
       padding: '1.5rem',
       animation: 'fadeIn 0.3s ease',
     }}>
-      <div style={{
+      <div className="reachable-modal-card" style={{
         maxWidth: '480px',
         width: '100%',
         background: 'var(--bg-card)',
@@ -29,6 +29,8 @@ export default function UnlockModal({ level, onEnter, onClose }) {
         position: 'relative',
         animation: 'scaleIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
       }}>
+        <button className="reachable-modal-close" onClick={onClose} aria-label="Close unlock message"><X size={18} /></button>
+        <div className="reachable-modal-scroll">
         {/* Glow icon */}
         <div style={{
           width: '64px',
@@ -79,7 +81,8 @@ export default function UnlockModal({ level, onEnter, onClose }) {
           Your investigation has revealed a new source of e-waste in {level.name}. New devices and evidence await your analysis.
         </p>
 
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
+        </div>
+        <div className="reachable-modal-footer" style={{ display: 'flex', gap: '0.75rem' }}>
           <button
             className="btn btn-primary w-full"
             onClick={onEnter}

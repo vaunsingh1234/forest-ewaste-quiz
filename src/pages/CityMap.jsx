@@ -187,7 +187,6 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer, 
 
   return (
     <div className="page-enter city-map-page" style={{
-      minHeight: 'calc(100dvh - 4rem)',
       padding: '2rem 1.25rem 5rem',
       '--tilt-x': `${tilt.x * 4}px`,
       '--tilt-y': `${tilt.y * 4}px`,

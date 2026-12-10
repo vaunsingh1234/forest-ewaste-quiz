@@ -3,6 +3,7 @@ import { useGameState } from './hooks/useGameState';
 import { useTimer } from './hooks/useTimer';
 import Navbar from './components/Navbar';
 import GameHUD from './components/GameHUD';
+import AppShell from './components/AppShell';
 import AchievementToast from './components/AchievementToast';
 import LoadingScreen from './components/LoadingScreen';
 import AvatarSelect from './pages/AvatarSelect';
@@ -75,14 +76,15 @@ export default function App() {
     getRank,
   } = useGameState();
 
-  const timer = useTimer(gameState.timeRemaining || 900, () => {
+  const timer = useTimer(gameState.timeRemaining ?? 900, () => {
     updateState(prev => ({ ...prev, emergencyMode: true }));
   });
 
   // Sync timer with persisted state
   useEffect(() => {
     if (gameState.gameStarted && !gameState.gameCompleted) {
-      timer.setTime(gameState.timeRemaining || 900);
+      timer.setTime(gameState.timeRemaining ?? 900);
+      timer.start();
     }
   }, []);
 
@@ -128,6 +130,8 @@ export default function App() {
   };
 
   const handleStartMission = (name, grade) => {
+    timer.pause();
+    timer.setTime(900);
     startGame(name, grade);
     navigate('avatar_select');
   };
@@ -147,11 +151,17 @@ export default function App() {
 
   const handleLocationComplete = (locationId, nextLocationId, bonusScore) => {
     successHaptic();
+    const alreadyCompleted = gameState.completedLocations.includes(locationId);
     setCelebrationKey(value => value + 1);
     completeLocation(locationId);
 
-    if (bonusScore) {
+    if (bonusScore && !alreadyCompleted) {
       updateState(prev => ({ ...prev, score: prev.score + bonusScore }));
+    }
+
+    if (alreadyCompleted) {
+      navigate('map');
+      return;
     }
 
     const allLocationIds = LEVELS.map(l => l.id);
@@ -194,7 +204,7 @@ export default function App() {
     !['home', 'avatar_select', 'briefing', 'results', 'learn', 'achievements', 'impact', 'leaderboard', 'loading', 'admin', 'admin_dashboard'].includes(currentPage);
 
   if (currentPage === 'loading') {
-    return <LoadingScreen />;
+    return <AppShell className="loading-shell" header={<div />}><LoadingScreen /></AppShell>;
   }
 
   const pageTitleMap = {
@@ -225,55 +235,84 @@ export default function App() {
   const compactZone = zonePages[currentPage];
 
   return (
-    <div className={`app${reduceEffects ? ' reduce-effects' : ''}${compactZone ? ' compact-zone-mode' : ''}`} style={{ minHeight: '100dvh', background: 'var(--bg-primary)' }}>
-      <AmbientParticles enabled={!reduceEffects} />
-      {!Capacitor.isNativePlatform() && (
-        <div className="rotate-phone-overlay" role="alert" aria-live="polite">
-          <div className="rotate-phone-icon">↻</div>
-          <strong>Rotate your phone</strong>
-          <span>This game is designed for landscape play.</span>
-        </div>
+    <AppShell
+      className={`app${reduceEffects ? ' reduce-effects' : ''}${compactZone ? ' compact-zone-mode' : ''}`}
+      background={<AmbientParticles enabled={!reduceEffects} />}
+      header={(
+        <>
+          <Navbar
+            currentPage={currentPage}
+            navigate={navigate}
+            gameState={gameState}
+            inMission={inMission}
+            onReset={handleResetGame}
+            presentationMode={gameState.presentationMode}
+            onTogglePresentation={() => updateState(prev => ({ ...prev, presentationMode: !prev.presentationMode }))}
+            reduceEffects={reduceEffects}
+            onToggleReduceEffects={() => setReduceEffects(value => {
+              const next = !value;
+              window.localStorage.setItem('ewaste-reduce-effects', String(next));
+              return next;
+            })}
+          />
+          {inMission && !gameState.presentationMode && (
+            <GameHUD gameState={gameState} timer={timer} emergencyMode={gameState.emergencyMode} />
+          )}
+          {!compactZone && (
+            <div className="compact-shell-meta">
+              <strong>{pageTitleMap[currentPage] || 'E-WASTE: THE LAST DEVICE'}</strong>
+              {inMission && <div className="compact-zone-stats" aria-label="Mission stats">
+                <span className="compact-zone-chip"><Clock size={13} /> {timer.formattedTime}</span>
+                <span className="compact-zone-chip">★ {gameState.score}</span>
+                <span className="compact-zone-chip">{gameState.completedLocations.length}/5</span>
+              </div>}
+            </div>
+          )}
+          {compactZone && (
+            <div className="compact-zone-bar">
+              <button className="compact-zone-back" onClick={() => compactZoneBackRef.current ? compactZoneBackRef.current() : navigate('map')} aria-label="Back"><ArrowLeft size={20} /></button>
+              <ZoneIcon locationId={compactZone.id} size={25} />
+              <div className="compact-zone-title">
+                <strong>{compactZone.title}</strong>
+                {compactZoneSubtitle && <span>{compactZoneSubtitle}</span>}
+              </div>
+              <div className="compact-zone-stats" aria-label="Mission stats">
+                <span className="compact-zone-chip"><Clock size={13} /> {timer.formattedTime}</span>
+                <span className="compact-zone-chip">★ {gameState.score}</span>
+                <span className="compact-zone-chip">{gameState.completedLocations.length}/5</span>
+              </div>
+            </div>
+          )}
+        </>
       )}
-      {compactZone && (
-        <div className="compact-zone-bar">
-          <button className="compact-zone-back" onClick={() => compactZoneBackRef.current ? compactZoneBackRef.current() : navigate('map')} aria-label="Back"><ArrowLeft size={20} /></button>
-          <ZoneIcon locationId={compactZone.id} size={25} />
-          <div className="compact-zone-title">
-            <strong>{compactZone.title}</strong>
-            {compactZoneSubtitle && <span>{compactZoneSubtitle}</span>}
-          </div>
-          <div className="compact-zone-stats" aria-label="Mission stats">
-            <span className="compact-zone-chip"><Clock size={13} /> {timer.formattedTime}</span>
-            <span className="compact-zone-chip">★ {gameState.score}</span>
-            <span className="compact-zone-chip">{gameState.completedLocations.length}/5</span>
-          </div>
-        </div>
+      overlays={(
+        <>
+          {!Capacitor.isNativePlatform() && (
+            <div className="rotate-phone-overlay" role="alert" aria-live="polite">
+              <div className="rotate-phone-icon">↻</div>
+              <strong>Rotate your phone</strong>
+              <span>This game is designed for landscape play.</span>
+            </div>
+          )}
+          <AchievementToast achievements={newAchievements} />
+          {celebrationKey > 0 && <VisualBurst id={celebrationKey} />}
+          {unlockedModalLevel && (
+            <UnlockModal
+              level={unlockedModalLevel}
+              onEnter={() => {
+                const page = unlockedModalLevel.id.replace('-', '_');
+                setUnlockedModalLevel(null);
+                navigate(page);
+              }}
+              onClose={() => setUnlockedModalLevel(null)}
+            />
+          )}
+          {currentPage !== 'loading' && currentPage !== 'home' && (
+            <ChibiGuideBot currentPage={currentPage} gameState={gameState} updateState={updateState} navigate={navigate} />
+          )}
+        </>
       )}
-      <Navbar
-        currentPage={currentPage}
-        navigate={navigate}
-        gameState={gameState}
-        inMission={inMission}
-        onReset={handleResetGame}
-        presentationMode={gameState.presentationMode}
-        onTogglePresentation={() => updateState(prev => ({ ...prev, presentationMode: !prev.presentationMode }))}
-        reduceEffects={reduceEffects}
-        onToggleReduceEffects={() => setReduceEffects(value => {
-          const next = !value;
-          window.localStorage.setItem('ewaste-reduce-effects', String(next));
-          return next;
-        })}
-      />
-
-      {inMission && !gameState.presentationMode && (
-        <GameHUD
-          gameState={gameState}
-          timer={timer}
-          emergencyMode={gameState.emergencyMode}
-        />
-      )}
-
-      <main className={`app-main${compactZone ? ' compact-zone-main' : ''}`} style={{ paddingTop: inMission ? '8rem' : '4rem' }}>
+    >
         <MotionConfig reducedMotion="user">
         <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -321,6 +360,7 @@ export default function App() {
         {currentPage === 'tech_district' && (
           <TechDistrict
             gameState={gameState}
+            updateState={updateState}
             recordDecision={recordDecision}
             markDeviceInspected={markDeviceInspected}
             completePuzzle={completePuzzle}
@@ -335,6 +375,7 @@ export default function App() {
         {currentPage === 'residential_block' && (
           <ResidentialBlock
             gameState={gameState}
+            updateState={updateState}
             recordDecision={recordDecision}
             completePuzzle={completePuzzle}
             onComplete={() => handleLocationComplete('residential-block', 'repair-lab', 120)}
@@ -424,30 +465,6 @@ export default function App() {
         </motion.div>
         </AnimatePresence>
         </MotionConfig>
-      </main>
-
-      <AchievementToast achievements={newAchievements} />
-      {celebrationKey > 0 && <VisualBurst id={celebrationKey} />}
-      {unlockedModalLevel && (
-        <UnlockModal
-          level={unlockedModalLevel}
-          onEnter={() => {
-            const page = unlockedModalLevel.id.replace('-', '_');
-            setUnlockedModalLevel(null);
-            navigate(page);
-          }}
-          onClose={() => setUnlockedModalLevel(null)}
-        />
-      )}
-
-      {currentPage !== 'loading' && currentPage !== 'home' && (
-        <ChibiGuideBot
-          currentPage={currentPage}
-          gameState={gameState}
-          updateState={updateState}
-          navigate={navigate}
-        />
-      )}
-    </div>
+    </AppShell>
   );
 }

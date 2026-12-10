@@ -58,7 +58,6 @@ export default function Briefing({ onAccept, playerName, gameState, reduceEffect
 
   return (
     <div className="page-enter briefing-page" style={{
-      minHeight: '100dvh',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',

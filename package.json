@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "cap:sync": "npm run build && npx cap sync android",
-    "cap:open": "npx cap open android"
+    "cap:open": "npx cap open android",
+    "check:reach": "node scripts/check-reach.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.0.0",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
+    "playwright": "^1.65.2",
     "vite": "^6.0.5"
   }
 }

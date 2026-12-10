@@ -1012,6 +1012,82 @@ h1, h2, h3, h4, h5, h6 {
   .briefing-actions button { width: 100%; min-height: 44px !important; padding: 5px 8px !important; font-size: .65rem !important; }
 }
 
+/* App shell is the only page scroll owner. Legacy page-specific compact rules
+   may style their content, but must not clip it or replace this scroll area. */
+html, body, #root { width: 100%; min-width: 0; min-height: 100%; }
+#root { height: 100dvh; overflow-x: hidden; }
+.app-shell { height: 100dvh; min-height: 0; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+.app-shell-header { flex: 0 0 auto; min-width: 0; }
+.app-shell-main {
+  position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; height: auto !important;
+  overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain; touch-action: pan-y; scroll-padding-bottom: env(safe-area-inset-bottom);
+}
+.app-shell-main > .page-motion-stage { min-height: 0 !important; height: auto !important; max-height: none !important; overflow: visible !important; }
+.app-shell-main .page-enter,
+.app-shell-main .home-page,
+.app-shell-main .briefing-page,
+.app-shell-main .avatar-select-page,
+.app-shell-main .city-map-page,
+.app-shell-main .tech-district-page,
+.app-shell-main .tech-district-page > .container,
+.app-shell-main .residential-workspace,
+.app-shell-main .repair-lab-workspace,
+.app-shell-main .scrap-investigation-workspace,
+.app-shell-main .scrap-yard-workspace,
+.app-shell-main .recycling-root-layout,
+.app-shell-main .recycling-sort-workspace {
+  height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important;
+}
+.reachable-overlay {
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
+}
+.reachable-modal-card {
+  display: flex; flex-direction: column; min-height: 0; max-height: calc(100dvh - 16px);
+  overflow: hidden; padding: clamp(12px, 3vw, 24px) !important;
+}
+.reachable-modal-scroll { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.reachable-modal-footer { position: sticky; bottom: 0; flex: 0 0 auto; padding-top: 10px; background: var(--bg-card); }
+.reachable-modal-close { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: var(--text-secondary); background: transparent; z-index: 2; }
+.tech-result-card {
+  display: flex; flex-direction: column; width: min(100%, 600px); height: min(680px, calc(100dvh - 64px));
+  min-height: 0; padding: 0 !important; overflow: hidden;
+}
+.tech-result-scroll { min-height: 0; flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: clamp(12px, 3vw, 24px); touch-action: pan-y; }
+.tech-result-footer { position: sticky; bottom: 0; flex: 0 0 auto; padding: 8px clamp(12px, 3vw, 24px) max(8px, env(safe-area-inset-bottom)); background: var(--bg-card); border-top: 1px solid var(--border-subtle); }
+.tech-result-footer .btn { min-height: 44px; }
+.city-map-bottom-sheet { max-height: calc(100dvh - 16px) !important; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; touch-action: pan-y; }
+.city-map-bottom-sheet button:not(.city-map-sheet-close) { position: sticky; bottom: 0; }
+.chibi-dialog-bubble { max-height: calc(100dvh - 16px); overflow-y: auto !important; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; touch-action: pan-y; }
+.achievement-toast { max-height: calc(100dvh - 16px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+
+@media screen and (orientation: landscape) and (max-height: 480px) {
+  .app-shell.app > .app-shell-header { height: 40px; min-height: 40px; flex: 0 0 40px; flex-direction: row; align-items: center; overflow: visible; }
+  .app-shell > .app-shell-header .app-navbar { height: 40px !important; min-height: 40px; flex-basis: 118px; width: 118px; padding-inline: 4px !important; }
+  .app-shell > .app-shell-header .app-navbar > div:first-child { gap: 4px !important; }
+  .app-shell > .app-shell-header .app-navbar > div:first-child button { min-width: 44px; min-height: 40px; }
+  .app-shell > .app-shell-header .app-navbar > div:first-child > button:nth-child(2) span:last-child,
+  .app-shell > .app-shell-header .app-navbar .desktop-nav,
+  .app-shell > .app-shell-header .app-navbar > div:last-child,
+  .app-shell > .app-shell-header > .game-hud { display: none !important; }
+  .compact-shell-meta { display: flex; flex: 1 1 auto; height: 40px; min-width: 0; align-items: center; justify-content: space-between; gap: 6px; padding-right: max(6px, env(safe-area-inset-right)); }
+  .compact-shell-meta > strong { max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .65rem; }
+  .compact-zone-stats { display: flex; gap: 4px; }
+  .compact-zone-chip { min-height: 28px; padding: 3px 6px; font-size: .6rem; }
+  .compact-zone-mode > .app-shell-header > .app-navbar,
+  .compact-zone-mode > .app-shell-header > .compact-shell-meta { display: none !important; }
+  .compact-zone-mode > .app-shell-header > .compact-zone-bar { display: flex !important; position: relative !important; inset: auto !important; flex: 1 1 auto; width: auto; height: 40px !important; min-height: 40px; }
+  .app-shell-main { padding-bottom: max(8px, env(safe-area-inset-bottom)) !important; }
+  .compact-zone-mode .tech-district-page.tech-district-puzzle-page,
+  .compact-zone-mode .tech-district-page.tech-district-puzzle-page > .container,
+  .compact-zone-mode .circuit-puzzle,
+  .compact-zone-mode .circuit-puzzle-content { height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; }
+  .compact-zone-mode .tech-district-page.tech-district-puzzle-page { padding: 4px max(8px, env(safe-area-inset-left)) !important; }
+  .compact-zone-mode .circuit-puzzle-content { grid-template-columns: minmax(0,45fr) minmax(0,55fr) !important; }
+  .compact-zone-mode .circuit-drop-zones { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+
 /* ============================================
    Reduced Motion
    ============================================ */
@@ -1022,6 +1098,121 @@ h1, h2, h3, h4, h5, h6 {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* One app-wide scroll owner. Pages keep natural content height inside this shell. */
+.app-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+.app-shell.app { height: 100dvh !important; min-height: 0 !important; overflow: hidden !important; }
+.app-shell-header {
+  position: relative;
+  z-index: 100;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-width: 0;
+  background: rgba(6, 21, 14, .96);
+}
+.app-shell-header .app-navbar {
+  position: relative !important;
+  inset: auto !important;
+  flex: 0 0 56px;
+  width: 100%;
+  height: 56px !important;
+}
+.app-shell-header .game-hud {
+  position: relative !important;
+  inset: auto !important;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 48px;
+  height: auto !important;
+  flex-wrap: nowrap;
+}
+.app-shell-main,
+.app-shell.app > .app-shell-main {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 0 0 max(12px, env(safe-area-inset-bottom)) !important;
+}
+.app-shell-main > .page-motion-stage { min-height: 0 !important; height: auto !important; max-height: none !important; overflow: visible !important; }
+.app-shell.app .page-enter,
+.app-shell.app .briefing-page,
+.app-shell.app .avatar-select-page,
+.app-shell.app .city-map-page {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.app-shell.app .page-enter > .container,
+.app-shell.app .tech-district-page > .container { height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; }
+.compact-shell-meta { display: none; }
+.loading-shell .app-shell-header { display: none; }
+
+@media screen and (orientation: landscape) and (max-height: 480px) {
+  .app-shell.app .app-shell-header { height: 44px; min-height: 44px; flex: 0 0 44px; flex-direction: row; align-items: center; overflow: visible; }
+  .app-shell-header .app-navbar {
+    flex: 0 0 142px; width: 142px; height: 44px !important; min-height: 44px;
+    padding: 0 6px !important; background: transparent !important; border: 0 !important;
+    backdrop-filter: none !important;
+  }
+  .app-shell-header .app-navbar > div:first-child { gap: 5px !important; }
+  .app-shell-header .app-navbar > div:first-child > button:first-child { min-width: 44px; min-height: 44px; }
+  .app-shell-header .app-navbar > div:first-child > button:nth-child(2) span:last-child { display: none; }
+  .app-shell-header .app-navbar > div:first-child > button:nth-child(2) span:first-child { font-size: .9rem !important; }
+  .app-shell-header .app-navbar .desktop-nav,
+  .app-shell-header .app-navbar > div:last-child,
+  .app-shell-header > .game-hud { display: none !important; }
+  .app-shell-header .app-navbar > div[style*="position: absolute"] { top: 44px !important; max-height: calc(100dvh - 48px) !important; overflow-y: auto !important; }
+  .compact-shell-meta {
+    display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; gap: 6px;
+    min-width: 0; height: 44px; padding: 0 max(7px, env(safe-area-inset-right)) 0 0;
+  }
+  .compact-shell-meta > strong { min-width: 0; overflow: hidden; color: #f0fdf4; font: 700 .66rem var(--font-display); letter-spacing: .04em; text-overflow: ellipsis; white-space: nowrap; }
+  .app-shell.app > .app-shell-main { padding: 0 0 max(0px, env(safe-area-inset-bottom)) !important; }
+  .app-shell-main > .page-motion-stage,
+  .app-shell.app .page-enter,
+  .app-shell.app .briefing-page,
+  .app-shell.app .avatar-select-page,
+  .app-shell.app .city-map-page { min-height: 0 !important; height: auto !important; max-height: none !important; overflow: visible !important; }
+  .app-shell.app .tech-district-page { height: auto !important; max-height: none !important; overflow: visible !important; }
+  .app-shell.app .tech-district-page > .container { height: auto !important; min-height: 0 !important; overflow: visible !important; }
+  .app-shell.app .tech-district-workspace,
+  .app-shell.app .residential-workspace,
+  .app-shell.app .scrap-investigation-workspace,
+  .app-shell.app .scrap-yard-workspace,
+  .app-shell.app .repair-lab-workspace,
+  .app-shell.app .recycling-root-layout,
+  .app-shell.app .recycling-sort-workspace,
+  .app-shell.app .tech-inspect-layout,
+  .app-shell.app .tech-inspect-grid,
+  .app-shell.app .tech-inspect-data,
+  .app-shell.app .circuit-components-grid,
+  .app-shell.app .circuit-drop-zone > div { height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; }
+  .compact-zone-mode > .app-shell-header > .app-navbar,
+  .compact-zone-mode > .app-shell-header > .game-hud { display: none !important; }
+  .compact-zone-bar { position: relative !important; inset: auto !important; flex: 1 1 auto; width: auto; height: 44px !important; min-height: 44px; }
+  .compact-zone-main { padding: 0 !important; }
 }
 
 /* Tech District short-landscape viewport: keep its title below the game HUD and
@@ -1980,5 +2171,121 @@ button:active:not(:disabled), .btn:active:not(:disabled) {
   .compact-zone-mode .circuit-puzzle-instructions { font-size: 13px !important; }
 }
 
+/* Shell precedence: later page-specific rules may style the interior, but may
+   not replace the single app scroll owner or push its fixed header offscreen. */
+.app-shell.app { height: 100dvh !important; min-height: 0 !important; overflow: hidden !important; }
+.app-shell > .app-shell-header { position: relative; z-index: 100; flex: 0 0 auto; }
+.app-shell > .app-shell-header .app-navbar { position: relative !important; inset: auto !important; }
+.app-shell > .app-shell-header .game-hud { position: relative !important; inset: auto !important; height: auto !important; }
+.app-shell > .app-shell-main { flex: 1 1 auto; min-height: 0; height: auto !important; max-height: none !important; overflow-y: auto !important; overflow-x: hidden !important; touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; padding: 0 0 max(12px, env(safe-area-inset-bottom)) !important; }
+.app-shell.app .app-shell-main .page-motion-stage,
+.app-shell.app .app-shell-main .page-enter,
+.app-shell.app .app-shell-main .briefing-page,
+.app-shell.app .app-shell-main .avatar-select-page,
+.app-shell.app .app-shell-main .city-map-page,
+.app-shell.app .app-shell-main .tech-district-page,
+.app-shell.app .app-shell-main .tech-district-page > .container { height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; }
+@media screen and (orientation: landscape) and (max-height: 480px) {
+  .app-shell.app > .app-shell-header { height: 44px; min-height: 44px; flex: 0 0 44px; flex-direction: row; align-items: center; }
+  .app-shell > .app-shell-header .app-navbar { flex: 0 0 142px; width: 142px; height: 44px !important; min-height: 44px; }
+  .app-shell > .app-shell-header .app-navbar .desktop-nav,
+  .app-shell > .app-shell-header .app-navbar > div:last-child,
+  .app-shell > .app-shell-header > .game-hud,
+  .compact-zone-mode > .app-shell-header > .app-navbar { display: none !important; }
+  .app-shell.app > .app-shell-main { padding: 0 0 max(0px, env(safe-area-inset-bottom)) !important; }
+  .compact-zone-mode > .app-shell-header > .compact-zone-bar { display: flex !important; position: relative !important; inset: auto !important; flex: 1 1 auto; width: auto; height: 44px !important; min-height: 44px; }
+  .compact-zone-mode > .app-shell-header > .game-hud { display: none !important; }
+  .compact-zone-mode .app-shell-main .tech-district-page.tech-district-puzzle-page { height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; }
+  .compact-zone-mode .app-shell-main .tech-district-page.tech-district-puzzle-page > .container { height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; }
+  .compact-zone-mode .app-shell-main .circuit-puzzle,
+  .compact-zone-mode .app-shell-main .circuit-puzzle-content { height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; }
+  .compact-zone-mode .app-shell-main .circuit-drop-zones { grid-template-columns: repeat(2,minmax(0,1fr)) !important; grid-template-rows: auto !important; }
+  .compact-zone-mode .app-shell-main .circuit-drop-zone { height: auto !important; min-height: 180px !important; overflow: visible !important; }
+}
 
 
+
+
+/* Last-word shell protections: every route uses the same main scroll area. */
+.app-shell.app { height: 100dvh !important; min-height: 0 !important; overflow: hidden !important; }
+.app-shell > .app-shell-header { z-index: 110; flex: 0 0 auto; }
+.app-shell > .app-shell-header .app-navbar { position: relative !important; inset: auto !important; }
+.app-shell > .app-shell-header .game-hud { position: relative !important; inset: auto !important; height: auto !important; }
+.app-shell > main.app-shell-main { flex: 1 1 auto; min-height: 0; height: auto !important; max-height: none !important; overflow-y: auto !important; overflow-x: hidden !important; touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+.app-shell > main.app-shell-main > .page-motion-stage,
+.app-shell > main.app-shell-main .page-enter,
+.app-shell > main.app-shell-main .tech-district-page,
+.app-shell > main.app-shell-main .tech-district-page > .container { height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; }
+@media screen and (orientation: landscape) and (max-height: 480px) {
+  .app-shell.app > .app-shell-header { height: 40px; min-height: 40px; flex-basis: 40px; flex-direction: row; align-items: center; }
+  .app-shell > .app-shell-header .app-navbar { flex: 0 0 118px; width: 118px; height: 40px !important; min-height: 40px; padding: 0 4px !important; }
+  .app-shell > .app-shell-header .app-navbar > div:first-child { gap: 4px !important; }
+  .app-shell > .app-shell-header .app-navbar > div:first-child button { min-width: 44px; min-height: 40px; }
+  .app-shell > .app-shell-header .app-navbar > div:first-child > button:nth-child(2) span:last-child,
+  .app-shell > .app-shell-header .app-navbar .desktop-nav,
+  .app-shell > .app-shell-header .app-navbar > div:last-child,
+  .app-shell > .app-shell-header > .game-hud { display: none !important; }
+  .compact-shell-meta { display: flex; flex: 1 1 auto; height: 40px; min-width: 0; align-items: center; justify-content: space-between; gap: 6px; padding-right: max(6px, env(safe-area-inset-right)); }
+  .compact-shell-meta > strong { max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .65rem; }
+  .compact-zone-stats { display: flex; gap: 4px; }
+  .compact-zone-chip { min-height: 28px; padding: 3px 6px; font-size: .6rem; }
+  .compact-zone-mode > .app-shell-header > .app-navbar,
+  .compact-zone-mode > .app-shell-header > .compact-shell-meta { display: none !important; }
+  .compact-zone-mode > .app-shell-header > .compact-zone-bar { display: flex !important; position: relative !important; inset: auto !important; flex: 1 1 auto; width: auto; height: 40px !important; min-height: 40px; }
+  .app-shell > main.app-shell-main { padding-top: 0 !important; padding-bottom: max(8px, env(safe-area-inset-bottom)) !important; }
+  .compact-zone-mode .page-motion-stage { min-height: 0 !important; height: auto !important; }
+  .compact-zone-mode .tech-district-page.tech-district-puzzle-page,
+  .compact-zone-mode .tech-district-page.tech-district-puzzle-page > .container,
+  .compact-zone-mode .circuit-puzzle,
+  .compact-zone-mode .circuit-puzzle-content { height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; }
+  .compact-zone-mode .tech-district-page.tech-district-puzzle-page { padding: 4px max(8px, env(safe-area-inset-left)) !important; }
+  .compact-zone-mode .circuit-puzzle-content { grid-template-columns: minmax(0,45fr) minmax(0,55fr) !important; }
+  .compact-zone-mode .circuit-drop-zones { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+.app-shell-main .forest-home-page,
+.app-shell-main .briefing-shell,
+.app-shell-main .residential-scene-panel,
+.app-shell-main .tech-district-workspace,
+.app-shell-main .repair-lab-workspace,
+.app-shell-main .scrap-investigation-workspace,
+.app-shell-main .scrap-yard-workspace,
+.app-shell-main .recycling-root-layout,
+.app-shell-main .recycling-sort-workspace {
+  height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important;
+}
+@media screen and (orientation: landscape) and (max-height: 480px) {
+  .app-shell-main .forest-home-page { min-height: 0 !important; }
+  .app-shell-main .tech-district-workspace,
+  .app-shell-main .repair-lab-workspace,
+  .app-shell-main .scrap-yard-workspace,
+  .app-shell-main .recycling-sort-workspace { display: grid !important; grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important; gap: 8px !important; }
+  .app-shell-main .residential-workspace,
+  .app-shell-main .recycling-root-layout { display: block !important; }
+  .app-shell-main .scrap-investigation-workspace { display: block !important; }
+}
+/* Let long zone workflows contribute their full natural height to app-main. */
+.app-shell-main .tech-district-page > .container,
+.app-shell-main .tech-district-page > .container > .tech-district-workspace,
+.app-shell-main .tech-district-workspace > .tech-device-panel,
+.app-shell-main .tech-district-workspace > .tech-side-panel,
+.app-shell-main .residential-workspace,
+.app-shell-main .repair-lab-workspace,
+.app-shell-main .scrap-investigation-workspace,
+.app-shell-main .scrap-yard-workspace,
+.app-shell-main .recycling-root-layout,
+.app-shell-main .recycling-sort-workspace {
+  min-height: 0 !important; height: auto !important; max-height: none !important; overflow: visible !important;
+}
+.app-shell-main .tech-district-page > .container { display: block !important; }
+.app-shell-main .tech-district-workspace { flex: none !important; }
+.app-shell-main .tech-device-panel,
+.app-shell-main .tech-side-panel,
+.app-shell-main .repair-lab-workspace > div,
+.app-shell-main .scrap-yard-workspace > div { overflow: visible !important; }
+.achievement-toast { display: flex; flex-direction: column; max-height: calc(100dvh - 16px); min-height: 0; overflow: hidden !important; }
+.achievement-toast-scroll { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.achievement-toast-footer { position: sticky; bottom: 0; flex: 0 0 auto; display: flex; justify-content: flex-end; padding-top: 6px; background: var(--bg-card); }
+.achievement-toast-close { display: inline-flex; gap: 4px; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 4px 10px; border: 0; border-radius: 8px; color: var(--text-secondary); background: rgba(255,255,255,.06); }
+.app-shell-header { padding-left: max(0px, env(safe-area-inset-left)); padding-right: max(0px, env(safe-area-inset-right)); }
+.achievement-toast { max-height: calc(100dvh - 96px) !important; }
+.achievement-toast { animation: slideInRight 300ms ease-out both !important; }

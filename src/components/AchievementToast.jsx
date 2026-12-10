@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { X } from 'lucide-react';
 import { rarityColors } from '../data/achievements';
 import { successHaptic } from '../utils/haptics';
 
@@ -40,6 +41,7 @@ export default function AchievementToast({ achievements }) {
             maxWidth: '320px',
           }}
         >
+          <div className="achievement-toast-scroll">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', marginBottom: '0.25rem' }}>
             <span style={{ fontSize: '1.25rem' }}>{achievement.icon}</span>
             <div>
@@ -72,6 +74,10 @@ export default function AchievementToast({ achievements }) {
           </div>
           <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', paddingLeft: '1.875rem' }}>
             {achievement.description}
+          </div>
+          </div>
+          <div className="achievement-toast-footer">
+            <button className="achievement-toast-close" onClick={() => setVisible(current => current.filter(item => item.id !== achievement.id))} aria-label={`Dismiss ${achievement.name} notification`}><X size={16} /> Close</button>
           </div>
         </div>
       ))}
