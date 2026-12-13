@@ -16,6 +16,7 @@ export function useLocalStorage(key, initialValue) {
       setStoredValue(prev => {
         const valueToStore = value instanceof Function ? value(prev) : value;
         window.localStorage.setItem(key, JSON.stringify(valueToStore));
+        if (key === 'ewaste-game-state') window.localStorage.setItem(`${key}:updatedAt`, String(Date.now()));
         return valueToStore;
       });
     } catch (error) {

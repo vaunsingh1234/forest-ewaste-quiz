@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Volume2, VolumeX, Sparkles, HelpCircle, Lightbulb, RefreshCw, X, ChevronUp, ChevronDown, Check, BookOpen, Shield } from 'lucide-react';
+import { Sparkles, HelpCircle, Lightbulb, RefreshCw, X, ChevronUp, ChevronDown, Check, BookOpen, Shield } from 'lucide-react';
 import { GRADE_LEVELS, GUIDE_CHARACTERS, FUN_ECO_FACTS } from '../data/gradeData';
-import { playGuideChime, speakGuideText, stopGuideSpeech } from '../utils/audio';
+import { playGuideChime } from '../utils/audio';
 
 // Contextual dialogue bank tailored for students in 1st to 5th standard
 const PAGE_GUIDE_PROMPTS = {
@@ -20,7 +20,7 @@ const PAGE_GUIDE_PROMPTS = {
   briefing: {
     mood: 'alert',
     title: 'Mission Dispatch',
-    text: 'Listen closely, Cadet! 🚨 Nova City has gadgets piling up in alleys and gardens! If rain hits them, chemicals will leak into the trees and rivers. Press "ACCEPT MISSION" when you are ready to explore!',
+    text: 'Ribbit, Cadet! 🚨 Nova City has gadgets piling up in alleys and gardens! If rain hits them, chemicals will leak into the trees and rivers. Press "ACCEPT MISSION" when you are ready to explore!',
     hint: 'Take your time reading! Every problem has a smart solution: Repair, Donate, or Recycle!',
   },
   map: {
@@ -89,8 +89,6 @@ export default function ChibiGuideBot({
   const [isExpanded, setIsExpanded] = useState(() =>
     typeof window === 'undefined' || !window.matchMedia('(max-width: 768px), (hover: none) and (pointer: coarse)').matches
   );
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [speechMuted, setSpeechMuted] = useState(false);
   const [activeTab, setActiveTab] = useState('guide'); // 'guide' | 'hint' | 'grade' | 'facts'
   const [customFact, setCustomFact] = useState(FUN_ECO_FACTS[0]);
   const [hasUnreadNotification, setHasUnreadNotification] = useState(true);
@@ -132,21 +130,8 @@ export default function ChibiGuideBot({
 
     return () => {
       clearInterval(interval);
-      stopGuideSpeech();
-      setIsSpeaking(false);
     };
   }, [currentPage, currentText]);
-
-  const handleToggleSpeak = () => {
-    if (isSpeaking) {
-      stopGuideSpeech();
-      setIsSpeaking(false);
-    } else {
-      setIsSpeaking(true);
-      playGuideChime('hint');
-      speakGuideText(currentText, () => setIsSpeaking(false));
-    }
-  };
 
   const handleNextFact = () => {
     playGuideChime('pop');
@@ -262,28 +247,8 @@ export default function ChibiGuideBot({
                 </div>
               </div>
 
-              {/* Action buttons: Speak, Minimize */}
+              {/* Guide panel controls */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <button
-                  onClick={handleToggleSpeak}
-                  title={isSpeaking ? "Stop Voice" : "Read Aloud for Kids"}
-                  style={{
-                    background: isSpeaking ? '#22c55e' : 'rgba(255, 255, 255, 0.08)',
-                    color: isSpeaking ? '#07150e' : '#86efac',
-                    border: '1px solid rgba(74, 222, 128, 0.3)',
-                    borderRadius: '10px',
-                    width: '32px',
-                    height: '32px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s',
-                  }}
-                >
-                  {isSpeaking ? <VolumeX size={15} /> : <Volume2 size={15} />}
-                </button>
-
                 <button
                   onClick={() => setIsExpanded(false)}
                   title="Minimize Guide"

@@ -195,7 +195,7 @@ export default function RepairLab({ gameState, recordDecision, onComplete, navig
             }}>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: '4.5rem', marginBottom: '0.5rem', animation: 'float 4s ease-in-out infinite' }}>
-                  {currentDeviceIndex === 0 ? '📱' : currentDeviceIndex === 1 ? '💻' : '🔊'}
+                  {currentDeviceIndex === 0 ? '📱' : currentDeviceIndex === 1 ? '💻' : '🎧'}
                 </div>
                 <div className="data-label" style={{ marginBottom: '0.25rem' }}>DEVICE UNDER TEST</div>
                 <h2 style={{ fontSize: '1.25rem', color: 'var(--text-primary)' }}>{device.name}</h2>

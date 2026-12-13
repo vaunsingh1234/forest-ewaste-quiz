@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, X, Monitor, Map, BookOpen, BarChart2, Award, Trophy, RotateCcw, Maximize2, Minimize2, Shield, Sparkles } from 'lucide-react';
+import { Menu, X, Monitor, Map, BookOpen, BarChart2, Award, Trophy, RotateCcw, Maximize2, Minimize2, Sparkles, Info, Leaf, LogIn, LogOut, UserRound } from 'lucide-react';
 import { DEFAULT_AVATAR } from '../data/avatars';
 
 const NAV_ITEMS = [
@@ -12,8 +12,14 @@ const NAV_ITEMS = [
   { id: 'leaderboard', label: 'LEADERBOARD', icon: Trophy },
 ];
 
-export default function Navbar({ currentPage, navigate, gameState, inMission, onReset, presentationMode, onTogglePresentation, reduceEffects, onToggleReduceEffects }) {
+export default function Navbar({ currentPage, title, navigate, gameState, inMission, onReset, presentationMode, onTogglePresentation, reduceEffects, onToggleReduceEffects, cloudStatus, accountType, onSignInGoogle, onSignOut, onOpenPrivacy }) {
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const confirmNewGame = () => {
+    if (!window.confirm('Start a new game? Your current local progress will be reset.')) return;
+    setMenuOpen(false);
+    onReset?.();
+  };
 
   if (presentationMode) {
     return (
@@ -60,8 +66,10 @@ export default function Navbar({ currentPage, navigate, gameState, inMission, on
       backdropFilter: 'blur(12px)',
     }}>
       {/* Logo matching 'forest.' reference */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+      <div className="navbar-brand" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
         <button
+          className="navbar-menu-button"
+          data-topbar-item="menu"
           onClick={() => setMenuOpen(!menuOpen)}
           style={{
             background: 'none',
@@ -79,6 +87,7 @@ export default function Navbar({ currentPage, navigate, gameState, inMission, on
         </button>
 
         <button
+          className="navbar-brand-link"
           onClick={() => navigate('home')}
           style={{
             background: 'none',
@@ -112,6 +121,8 @@ export default function Navbar({ currentPage, navigate, gameState, inMission, on
             SANCTUARY
           </span>
         </button>
+        <span className="navbar-mobile-mark" aria-hidden="true"><Leaf size={19}/></span>
+        <span className="navbar-landscape-title" data-topbar-item="title" title={title || 'THE LAST DEVICE'}>{title || 'THE LAST DEVICE'}</span>
       </div>
 
       {/* Desktop Nav with warm gold underline on active (matching reference image) */}
@@ -153,9 +164,11 @@ export default function Navbar({ currentPage, navigate, gameState, inMission, on
       )}
 
       {/* Right side */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+      <div className="navbar-right" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
         {/* Avatar Profile Chip */}
         <button
+          className="navbar-player-chip"
+          data-topbar-item="player"
           onClick={() => navigate('avatar_select')}
           style={{
             background: 'linear-gradient(135deg, rgba(16, 44, 30, 0.85) 0%, rgba(9, 24, 17, 0.95) 100%)',
@@ -183,7 +196,7 @@ export default function Navbar({ currentPage, navigate, gameState, inMission, on
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
           </div>
-          <span style={{
+          <span className="navbar-player-name" style={{
             fontSize: '0.74rem',
             fontFamily: 'var(--font-mono)',
             fontWeight: 700,
@@ -195,7 +208,7 @@ export default function Navbar({ currentPage, navigate, gameState, inMission, on
           }}>
             {gameState.playerName?.trim() ? gameState.playerName : 'Eco Cadet'}
           </span>
-          <span style={{
+          <span className="navbar-player-rank" style={{
             fontSize: '0.62rem',
             background: 'rgba(74, 222, 128, 0.2)',
             border: '1px solid rgba(74, 222, 128, 0.35)',
@@ -210,15 +223,14 @@ export default function Navbar({ currentPage, navigate, gameState, inMission, on
         </button>
 
         {/* Score badge */}
-        {gameState.gameStarted && (
-          <div className="badge badge-green" style={{ fontFamily: 'var(--font-mono)', borderRadius: '100px', padding: '0.3rem 0.75rem' }}>
-            {gameState.score} pts
-          </div>
-        )}
+        <div className="badge badge-green navbar-points" data-topbar-item="points" style={{ fontFamily: 'var(--font-mono)', borderRadius: '100px', padding: '0.3rem 0.75rem' }}>
+          {gameState.gameStarted ? gameState.score : 0} PTS
+        </div>
 
         {/* Presentation mode */}
         <button
-          className="btn btn-icon btn-ghost"
+          className="btn btn-icon btn-ghost navbar-icon-button"
+          data-topbar-item="presentation"
           onClick={onTogglePresentation}
           title="Toggle Presentation Mode"
           aria-label="Toggle presentation mode"
@@ -226,24 +238,14 @@ export default function Navbar({ currentPage, navigate, gameState, inMission, on
           <Maximize2 size={14} />
         </button>
 
-        {/* Admin Control Center */}
-        <button
-          className="btn btn-icon btn-ghost"
-          onClick={() => navigate('admin')}
-          title="Admin Control Center (/admin)"
-          aria-label="Admin Control Center"
-          id="nav-admin-btn"
-        >
-          <Shield size={14} color={currentPage.startsWith('admin') ? 'var(--accent-green)' : 'var(--text-muted)'} />
-        </button>
-
-        {/* Reset (only if started) */}
+        {/* New game (only if started) */}
         {gameState.gameStarted && (
           <button
-            className="btn btn-icon btn-ghost"
-            onClick={onReset}
-            title="Reset Mission"
-            aria-label="Reset mission"
+            className="btn btn-icon btn-ghost navbar-icon-button"
+            data-topbar-item="reset"
+            onClick={confirmNewGame}
+            title="New game"
+            aria-label="New game"
           >
             <RotateCcw size={14} />
           </button>
@@ -251,7 +253,7 @@ export default function Navbar({ currentPage, navigate, gameState, inMission, on
 
         {/* Mobile menu */}
         <button
-          className="btn btn-icon btn-ghost mobile-menu-btn"
+          className="btn btn-icon btn-ghost mobile-menu-btn navbar-mobile-menu-trigger"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle menu"
           aria-expanded={menuOpen}
@@ -262,7 +264,7 @@ export default function Navbar({ currentPage, navigate, gameState, inMission, on
 
       {/* Mobile dropdown */}
       {menuOpen && (
-        <div style={{
+        <div className="navbar-drawer" style={{
           position: 'absolute',
           top: '3.5rem',
           left: 0,
@@ -275,7 +277,8 @@ export default function Navbar({ currentPage, navigate, gameState, inMission, on
           {NAV_ITEMS.map(item => {
             const Icon = item.icon;
             return (
-              <button
+            <button
+              className="navbar-drawer-row"
                 key={item.id}
                 onClick={() => { navigate(item.id); setMenuOpen(false); }}
                 style={{
@@ -299,7 +302,14 @@ export default function Navbar({ currentPage, navigate, gameState, inMission, on
               </button>
             );
           })}
+          <button className="navbar-drawer-row" type="button" onClick={confirmNewGame}>
+            <RotateCcw size={16} />New game
+          </button>
+          {accountType && <div className="navbar-account-status" aria-label={`Signed in as ${accountType === 'google' ? 'Google' : 'Guest'}`}><UserRound size={15}/><span>{accountType === 'google' ? 'Signed in · Google' : 'Playing as Guest'}</span></div>}
+          {accountType !== 'google' && <button className="navbar-drawer-row" type="button" onClick={() => { setMenuOpen(false); onSignInGoogle?.(); }}><LogIn size={16}/>Sign in with Google</button>}
+          {accountType && <button className="navbar-drawer-row" type="button" onClick={() => { setMenuOpen(false); onSignOut?.(); }}><LogOut size={16}/>Sign out</button>}
           <button
+            className="navbar-drawer-row navbar-effects-row"
             type="button"
             role="switch"
             aria-checked={reduceEffects}
@@ -314,6 +324,7 @@ export default function Navbar({ currentPage, navigate, gameState, inMission, on
             <span><Sparkles size={16} style={{ verticalAlign: 'middle', marginRight: '0.75rem' }} />Reduce effects</span>
             <span>{reduceEffects ? 'ON' : 'OFF'}</span>
           </button>
+          <button className="navbar-drawer-row navbar-privacy-row" onClick={() => { setMenuOpen(false); onOpenPrivacy?.(); }}><Info size={16}/>Privacy &amp; data</button>
         </div>
       )}
 

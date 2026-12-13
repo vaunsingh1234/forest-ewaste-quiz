@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useState } from 'react';
-import { Play, BookOpen, Info, Sparkles, Volume2, Shield, Leaf, Trees, BatteryCharging, ArrowRight, Check } from 'lucide-react';
+import { Play, BookOpen, Info, Sparkles, Shield, Leaf, Trees, BatteryCharging, ArrowRight, Check } from 'lucide-react';
 import { GUIDE_CHARACTERS } from '../data/gradeData';
-import { playGuideChime, speakGuideText } from '../utils/audio';
+import { playGuideChime } from '../utils/audio';
 import { useTilt } from '../hooks/useTilt';
 
 const HomeScene3D = lazy(() => import('../components/visuals/HomeScene3D'));
@@ -43,7 +43,6 @@ export default function Home({ onStart, gameState, navigate, updateState, reduce
   const handlePipClick = () => {
     setIsHopping(true);
     playGuideChime('cheer');
-    speakGuideText(`Ribbit! Hi friend! I'm Pip, your Forest Guide! Enter your cadet callsign on the left and start our e-waste rescue mission!`);
     setTimeout(() => setIsHopping(false), 700);
   };
 
@@ -141,15 +140,15 @@ export default function Home({ onStart, gameState, navigate, updateState, reduce
             </Suspense>
           </div>
           
-          <div style={{
+          <div className="forest-hero-grid" style={{
             display: 'grid',
             gridTemplateColumns: 'minmax(320px, 1.15fr) minmax(300px, 0.85fr)',
             gap: '2.5rem',
             alignItems: 'center',
-          }} className="forest-hero-grid">
+          }}>
             
             {/* LEFT COLUMN: Clean Minimalist Title, Subtitle & Organic Cadet Controls */}
-            <div>
+            <div className="home-left-column">
               {/* Massive Lowercase Serif/Sans Title with Period (Matching reference image) */}
               <h1 style={{
                 fontSize: 'clamp(3.4rem, 7.5vw, 5.8rem)',
@@ -193,7 +192,53 @@ export default function Home({ onStart, gameState, navigate, updateState, reduce
                 </span>
               </p>
 
-              {/* SLEEK CADET SETUP SECTION */}
+              {/* Quick Actions Bar */}
+              <div className="home-actions" style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <button
+                  className="btn btn-primary"
+                  onClick={handleStart}
+                  id="hero-start-btn"
+                  style={{
+                    background: 'linear-gradient(135deg, #22c55e 0%, #10b981 100%)',
+                    color: '#04170d',
+                    fontWeight: 800,
+                    fontSize: '0.92rem',
+                    padding: '0.75rem 1.6rem',
+                    borderRadius: '14px',
+                    boxShadow: '0 6px 25px rgba(34, 197, 94, 0.45)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.45rem',
+                  }}
+                >
+                  <Play size={16} fill="#04170d" />
+                  <span>START MISSION</span>
+                </button>
+
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => navigate('learn')}
+                  style={{
+                    background: 'rgba(5, 20, 12, 0.6)',
+                    borderColor: 'rgba(74, 222, 128, 0.3)',
+                    color: '#f0fdf4',
+                    padding: '0.75rem 1.25rem',
+                    borderRadius: '14px',
+                    backdropFilter: 'blur(10px)',
+                    fontSize: '0.88rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.45rem',
+                  }}
+                >
+                  <BookOpen size={16} />
+                  <span>KNOW MORE</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Callsign and Pip stay together in the right-hand landscape pane. */}
+            <div className="home-right-column">
               <div className="home-cadet-panel" style={{
                 background: 'rgba(6, 26, 16, 0.78)',
                 border: '1.5px solid rgba(74, 222, 128, 0.35)',
@@ -201,7 +246,7 @@ export default function Home({ onStart, gameState, navigate, updateState, reduce
                 padding: '1.15rem 1.35rem',
                 backdropFilter: 'blur(16px)',
                 maxWidth: '520px',
-                marginBottom: '1.25rem',
+                marginBottom: 0,
                 boxShadow: '0 12px 35px rgba(0, 0, 0, 0.55), 0 0 20px rgba(74, 222, 128, 0.1)',
               }}>
                 {/* Cadet Name Input */}
@@ -276,63 +321,9 @@ export default function Home({ onStart, gameState, navigate, updateState, reduce
                 </div>
               </div>
 
-              {/* Quick Actions Bar */}
-              <div className="home-actions" style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                <button
-                  className="btn btn-primary"
-                  onClick={handleStart}
-                  id="hero-start-btn"
-                  style={{
-                    background: 'linear-gradient(135deg, #22c55e 0%, #10b981 100%)',
-                    color: '#04170d',
-                    fontWeight: 800,
-                    fontSize: '0.92rem',
-                    padding: '0.75rem 1.6rem',
-                    borderRadius: '14px',
-                    boxShadow: '0 6px 25px rgba(34, 197, 94, 0.45)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                  }}
-                >
-                  <Play size={16} fill="#04170d" />
-                  <span>START MISSION</span>
-                </button>
-
-                <button
-                  className="btn btn-secondary"
-                  onClick={() => navigate('learn')}
-                  style={{
-                    background: 'rgba(5, 20, 12, 0.6)',
-                    borderColor: 'rgba(74, 222, 128, 0.3)',
-                    color: '#f0fdf4',
-                    padding: '0.75rem 1.25rem',
-                    borderRadius: '14px',
-                    backdropFilter: 'blur(10px)',
-                    fontSize: '0.88rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                  }}
-                >
-                  <BookOpen size={16} />
-                  <span>KNOW MORE</span>
-                </button>
-              </div>
-            </div>
-
-            {/* RIGHT COLUMN: CUTE CHIBI EXPLORER FROG (Pip) GUIDING FREELY (No Information Block!) */}
-            <div style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              position: 'relative',
-              justifyContent: 'center',
-            }}>
-              
               {/* ORGANIC SPEECH BUBBLE FROM PIP */}
               <div
-                className="chibi-speech-balloon animate-fadeUp"
+                className="chibi-speech-balloon animate-fadeUp home-pip-card"
                 style={{
                   maxWidth: '360px',
                   marginBottom: '0.85rem',
@@ -341,7 +332,7 @@ export default function Home({ onStart, gameState, navigate, updateState, reduce
                 }}
                 onClick={handlePipClick}
               >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.35rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '0.5rem', marginBottom: '0.35rem' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                     <span style={{ fontSize: '1.1rem' }}>🐸</span>
                     <span style={{ fontWeight: 800, fontSize: '0.88rem', color: '#86efac' }}>
@@ -359,29 +350,6 @@ export default function Home({ onStart, gameState, navigate, updateState, reduce
                     </span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handlePipClick();
-                    }}
-                    title="Listen to Pip"
-                    style={{
-                      background: 'rgba(74, 222, 128, 0.15)',
-                      border: '1px solid rgba(74, 222, 128, 0.35)',
-                      borderRadius: '8px',
-                      color: '#4ade80',
-                      padding: '2px 7px',
-                      fontSize: '0.7rem',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.3rem',
-                    }}
-                  >
-                    <Volume2 size={12} />
-                    <span>Listen</span>
-                  </button>
                 </div>
 
                 <p style={{ margin: 0, fontSize: '0.84rem', color: '#f0fdf4', lineHeight: 1.45 }}>
@@ -536,14 +504,6 @@ export default function Home({ onStart, gameState, navigate, updateState, reduce
               E-Waste: The Last Device • Copyright © 2026. All rights reserved.
             </div>
             <div style={{ marginTop: '0.4rem' }}>
-              <button
-                className="btn btn-ghost btn-sm"
-                onClick={() => navigate('admin')}
-                style={{ fontSize: '0.7rem', color: 'rgba(110, 231, 183, 0.65)', gap: '4px', padding: '2px 8px' }}
-                id="home-admin-footer-btn"
-              >
-                🔒 Teacher & Admin Control Center (/admin)
-              </button>
             </div>
           </div>
         </div>

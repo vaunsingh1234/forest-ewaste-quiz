@@ -1,5 +1,5 @@
 // Centralized Question Bank — Single Source of Truth
-// Per-option scoring is shown ONLY in the Admin Dashboard.
+// Per-option scoring is revealed to players only after they submit an answer.
 // Players see options without point values until after they answer.
 
 export const questions = [
@@ -292,7 +292,7 @@ export const questions = [
   },
 ];
 
-// Final Action Plan strategies with full scoring — ADMIN ONLY until player submits
+// Final Action Plan strategies with full scoring, revealed after the player submits
 export const finalActionPlanStrategies = [
   {
     id: 'repair',

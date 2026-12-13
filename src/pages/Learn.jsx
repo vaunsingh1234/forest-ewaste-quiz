@@ -3,7 +3,7 @@ import { BookOpen, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { learnTopics, realWorldActions } from '../data/educationalContent';
 
 import { GRADE_LEVELS } from '../data/gradeData';
-import { playGuideChime, speakGuideText } from '../utils/audio';
+import { playGuideChime } from '../utils/audio';
 
 const colorMap = {
   green: { bg: 'rgba(34,197,94,0.12)', border: 'rgba(74,222,128,0.3)', text: 'var(--accent-green)' },
@@ -90,7 +90,7 @@ export default function Learn({ navigate }) {
                   Pip's Environmental Field Manual: Core E-Waste Directives
                 </h2>
                 <p style={{ margin: '0.25rem 0 0', fontSize: '0.86rem', color: '#bbf7d0', lineHeight: 1.5 }}>
-                  Explore core knowledge modules on electronic waste, toxic hazards, resource recovery, and the circular economy. Click any module to listen to Pip explain!
+                  Explore core knowledge modules on electronic waste, toxic hazards, resource recovery, and the circular economy.
                 </p>
               </div>
             </div>
@@ -123,28 +123,6 @@ export default function Learn({ navigate }) {
                       </div>
                     </div>
 
-                    <button
-                      onClick={() => {
-                        playGuideChime('hint');
-                        speakGuideText(`${g.name}: ${g.description}. ${g.eWasteConcept}. ${g.superRule}`);
-                      }}
-                      title="Read aloud with Pip"
-                      style={{
-                        background: 'rgba(74, 222, 128, 0.15)',
-                        border: '1px solid rgba(74, 222, 128, 0.3)',
-                        borderRadius: '10px',
-                        color: '#4ade80',
-                        padding: '4px 10px',
-                        fontSize: '0.75rem',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        fontWeight: 600,
-                      }}
-                    >
-                      <span>🔊 Listen</span>
-                    </button>
                   </div>
 
                   <div style={{

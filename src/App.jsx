@@ -10,12 +10,7 @@ import AvatarSelect from './pages/AvatarSelect';
 import Home from './pages/Home';
 import Briefing from './pages/Briefing';
 import CityMap from './pages/CityMap';
-import TechDistrict from './pages/TechDistrict';
-import ResidentialBlock from './pages/ResidentialBlock';
-import RepairLab from './pages/RepairLab';
-import ScrapYard from './pages/ScrapYard';
-import RecyclingCenter from './pages/RecyclingCenter';
-import FinalMystery from './pages/FinalMystery';
+import QuizZone, { QuizFinale } from './pages/QuizZone';
 import Results from './pages/Results';
 import Learn from './pages/Learn';
 import ImpactDashboard from './pages/ImpactDashboard';
@@ -23,8 +18,6 @@ import AchievementsPage from './pages/AchievementsPage';
 import Leaderboard from './pages/Leaderboard';
 import { LEVELS } from './data/locations';
 import UnlockModal from './components/UnlockModal';
-import AdminLogin from './pages/AdminLogin';
-import AdminDashboard from './pages/AdminDashboard';
 import ChibiGuideBot from './components/ChibiGuideBot';
 import { Capacitor } from '@capacitor/core';
 import { AnimatePresence, MotionConfig, motion, useAnimate } from 'framer-motion';
@@ -33,6 +26,9 @@ import VisualBurst from './components/VisualBurst';
 import { successHaptic, tapHaptic } from './utils/haptics';
 import { ArrowLeft, Clock } from 'lucide-react';
 import { ZoneIcon } from './components/ZoneIcons';
+import { useCloudSync } from './hooks/useCloudSync';
+import LoginScreen from './pages/LoginScreen';
+import PrivacyDataModal from './components/PrivacyDataModal';
 
 function PageInteractionMotion({ children }) {
   const [scope, animate] = useAnimate();
@@ -47,12 +43,25 @@ function PageInteractionMotion({ children }) {
   return <div ref={scope} className="page-interaction-motion" onPointerDownCapture={animatePressedButton}>{children}</div>;
 }
 
+function AccountSwitchDialog({ onChoose, message = '' }) {
+  return (
+    <div className="account-switch-backdrop" role="dialog" aria-modal="true" aria-labelledby="account-switch-title">
+      <section className="account-switch-card">
+        <small>GOOGLE ACCOUNT</small>
+        <h2 id="account-switch-title">Bring your progress to your account?</h2>
+        <p>Your guest progress can be saved to this Google account. A newer save already in that account will always be kept.</p>
+        {message && <p className="account-switch-note" role="status">{message}</p>}
+        <div>
+          <button type="button" onClick={() => onChoose(false)}>Start fresh</button>
+          <button className="btn btn-primary" type="button" onClick={() => onChoose(true)}>Bring my progress</button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export default function App() {
-  const [currentPage, setCurrentPage] = useState('loading');
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [compactZoneSubtitle, setCompactZoneSubtitle] = useState('');
-  const compactZoneBackRef = useRef(null);
-  const registerCompactZoneBack = useRef(handler => { compactZoneBackRef.current = handler; }).current;
+  const [currentPage, setCurrentPage] = useState(() => window.localStorage.getItem('authChoice') ? 'loading' : 'login');
   const [reduceEffects, setReduceEffects] = useState(() => {
     const saved = window.localStorage.getItem('ewaste-reduce-effects');
     const systemPrefers = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -64,17 +73,17 @@ export default function App() {
     newAchievements,
     updateState,
     updateAvatar,
-    recordDecision,
-    markDeviceInspected,
     completeLocation,
-    unlockLocation,
-    completePuzzle,
-    addEasterEgg,
     resetGame,
+    replaceGameState,
     startGame,
     completeGame,
     getRank,
   } = useGameState();
+  const cloud = useCloudSync(gameState, updateState, replaceGameState);
+  const submittedRunRef = useRef('');
+  const queryRouteRef = useRef(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
 
   const timer = useTimer(gameState.timeRemaining ?? 900, () => {
     updateState(prev => ({ ...prev, emergencyMode: true }));
@@ -82,11 +91,12 @@ export default function App() {
 
   // Sync timer with persisted state
   useEffect(() => {
+    if (!cloud.authChoice || (cloud.authChoice === 'google' && (!cloud.identityReady || cloud.authStatus !== 'signed-in'))) { timer.pause(); return; }
     if (gameState.gameStarted && !gameState.gameCompleted) {
       timer.setTime(gameState.timeRemaining ?? 900);
       timer.start();
-    }
-  }, []);
+    } else timer.pause();
+  }, [cloud.authChoice, cloud.identityReady, cloud.authStatus, gameState.runId, gameState.gameStarted, gameState.gameCompleted]);
 
   // Persist timer every 5 seconds
   useEffect(() => {
@@ -98,33 +108,37 @@ export default function App() {
     }
   }, [timer.isRunning, timer.timeRemaining]);
 
-  // Loading screen & routing
+  // Query routes are web preview shortcuts only. The native Android build always
+  // waits for an explicit login choice before entering any game page.
   useEffect(() => {
+    if (Capacitor.isNativePlatform()) return;
     const urlParams = new URLSearchParams(window.location.search);
     const queryPage = urlParams.get('page');
-    if (queryPage) {
-      setIsLoaded(true);
+    const previewPages = new Set(['home', 'avatar_select', 'briefing', 'map', 'tech_district', 'residential_block', 'repair_lab', 'scrap_yard', 'recycling_center', 'final-mystery', 'results', 'learn', 'achievements', 'impact', 'leaderboard']);
+    if (previewPages.has(queryPage)) {
+      queryRouteRef.current = true;
       setCurrentPage(queryPage);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (queryRouteRef.current) return;
+    if (cloud.authChoice === 'guest') {
+      if (gameState.gameStarted && !gameState.gameCompleted) setCurrentPage('map');
+      else if (gameState.gameCompleted) setCurrentPage('results');
+      else setCurrentPage('home');
       return;
     }
-
-    const timeout = setTimeout(() => {
-      setIsLoaded(true);
-      if (gameState.gameStarted && !gameState.gameCompleted) {
-        setCurrentPage('map');
-      } else if (gameState.gameCompleted) {
-        setCurrentPage('results');
-      } else {
-        setCurrentPage('home');
-      }
-    }, 4000);
-    return () => clearTimeout(timeout);
-  }, []);
+    if (cloud.authStatus === 'loading' || !cloud.identityReady) return;
+    if (!cloud.authChoice || cloud.authStatus !== 'signed-in') { setCurrentPage('login'); return; }
+    if (cloud.accountSwitchOffer) { setCurrentPage('login'); return; }
+    if (gameState.gameStarted && !gameState.gameCompleted) setCurrentPage('map');
+    else if (gameState.gameCompleted) setCurrentPage('results');
+    else setCurrentPage('home');
+  }, [cloud.authChoice, cloud.authStatus, cloud.identityReady, cloud.accountSwitchOffer, gameState.gameStarted, gameState.gameCompleted]);
 
   const navigate = (page) => {
     let target = page;
-    if (page === '/admin') target = 'admin';
-    if (page === '/admin/dashboard') target = 'admin_dashboard';
     setCurrentPage(target);
     document.querySelector('.app-main')?.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -196,15 +210,67 @@ export default function App() {
     navigate('results');
   };
 
-  const [isAdminAuth, setIsAdminAuth] = useState(() => {
-    return window.localStorage.getItem('ewaste-admin-auth') === 'true';
-  });
+  useEffect(() => {
+    if (currentPage !== 'results' || !gameState.gameCompleted) return;
+    const runId = gameState.runId || (() => {
+      const key = 'ewaste-current-result-run';
+      let value = localStorage.getItem(key);
+      if (!value) { value = `run-${Date.now()}-${Math.random().toString(36).slice(2)}`; localStorage.setItem(key, value); }
+      return value;
+    })();
+    if (submittedRunRef.current === runId) return;
+    submittedRunRef.current = runId;
+    cloud.submitScore({ runId, nickname: gameState.playerName || 'Eco Cadet', score: gameState.score || 0, rankTitle: getRank(gameState.score || 0).rank, timeUsed: Math.max(0, 900 - (gameState.timeRemaining || 0)), zonesCleared: gameState.completedLocations?.length || 0 });
+  }, [currentPage, gameState.gameCompleted, gameState.runId, gameState.playerName, gameState.score, gameState.timeRemaining, gameState.completedLocations, cloud.submitScore, getRank]);
+
+  const handleDeleteAccount = async () => {
+    if (!window.confirm('Delete your account and its cloud data? This will also clear this device’s local game save and cannot be undone.')) return;
+    const result = await cloud.deleteAccount();
+    if (result.error) window.alert(`Your account could not be deleted: ${result.error}`);
+    else if (result.offline) window.alert('Account deletion requires an internet connection.');
+    else { setPrivacyOpen(false); setCurrentPage('login'); }
+  };
+
+  const handleSignOut = async () => {
+    await cloud.signOut();
+    setPrivacyOpen(false);
+    setCurrentPage('login');
+  };
+
+  const handleGoogleSignIn = async () => {
+    const result = await cloud.signInWithGoogle();
+    if (result?.error && currentPage !== 'login') window.alert(result.error);
+    return result;
+  };
+
+  const handleGuestSignIn = () => {
+    const result = cloud.signInAsGuest();
+    navigate('home');
+    return result;
+  };
 
   const inMission = gameState.gameStarted && !gameState.gameCompleted &&
-    !['home', 'avatar_select', 'briefing', 'results', 'learn', 'achievements', 'impact', 'leaderboard', 'loading', 'admin', 'admin_dashboard'].includes(currentPage);
+    !['home', 'avatar_select', 'briefing', 'results', 'learn', 'achievements', 'impact', 'leaderboard', 'loading'].includes(currentPage);
 
   if (currentPage === 'loading') {
     return <AppShell className="loading-shell" header={<div />}><LoadingScreen /></AppShell>;
+  }
+
+  if (currentPage === 'login') {
+    return (
+      <AppShell
+        className="auth-gate"
+        header={<div />}
+        overlays={(
+          <>
+            {privacyOpen && <PrivacyDataModal onClose={() => setPrivacyOpen(false)} onDeleteAccount={handleDeleteAccount} accountType={cloud.accountType} email={cloud.email} cloudStatus={cloud.cloudStatus} />}
+            {cloud.accountSwitchOffer && <AccountSwitchDialog message={cloud.authMessage} onChoose={cloud.resolveAccountSwitch} />}
+          </>
+        )}
+      >
+        <LoginScreen onGoogle={handleGoogleSignIn} onGuest={handleGuestSignIn} onOpenPrivacy={() => setPrivacyOpen(true)} message={cloud.authMessage} details={cloud.authDetails} />
+      </AppShell>
+    );
   }
 
   const pageTitleMap = {
@@ -242,6 +308,7 @@ export default function App() {
         <>
           <Navbar
             currentPage={currentPage}
+            title={compactZone?.title || 'THE LAST DEVICE'}
             navigate={navigate}
             gameState={gameState}
             inMission={inMission}
@@ -254,6 +321,11 @@ export default function App() {
               window.localStorage.setItem('ewaste-reduce-effects', String(next));
               return next;
             })}
+            cloudStatus={cloud.cloudStatus}
+            accountType={cloud.accountType}
+            onSignInGoogle={handleGoogleSignIn}
+            onSignOut={handleSignOut}
+            onOpenPrivacy={() => setPrivacyOpen(true)}
           />
           {inMission && !gameState.presentationMode && (
             <GameHUD gameState={gameState} timer={timer} emergencyMode={gameState.emergencyMode} />
@@ -270,11 +342,10 @@ export default function App() {
           )}
           {compactZone && (
             <div className="compact-zone-bar">
-              <button className="compact-zone-back" onClick={() => compactZoneBackRef.current ? compactZoneBackRef.current() : navigate('map')} aria-label="Back"><ArrowLeft size={20} /></button>
+              <button className="compact-zone-back" onClick={() => navigate('map')} aria-label="Back"><ArrowLeft size={20} /></button>
               <ZoneIcon locationId={compactZone.id} size={25} />
               <div className="compact-zone-title">
                 <strong>{compactZone.title}</strong>
-                {compactZoneSubtitle && <span>{compactZoneSubtitle}</span>}
               </div>
               <div className="compact-zone-stats" aria-label="Mission stats">
                 <span className="compact-zone-chip"><Clock size={13} /> {timer.formattedTime}</span>
@@ -295,6 +366,9 @@ export default function App() {
             </div>
           )}
           <AchievementToast achievements={newAchievements} />
+          {cloud.restoreOffer && <div className="cloud-restore-backdrop" role="dialog" aria-modal="true" aria-labelledby="cloud-restore-title"><section className="cloud-restore-card"><small>CLOUD SAVE FOUND</small><h2 id="cloud-restore-title">Restore progress?</h2><p>This cloud save is newer than the local save on this device. Restoring replaces the local game progress.</p><div><button onClick={cloud.dismissRestore}>KEEP THIS DEVICE</button><button className="btn btn-primary" onClick={cloud.restoreProgress}>RESTORE PROGRESS</button></div></section></div>}
+            {cloud.accountSwitchOffer && <AccountSwitchDialog message={cloud.authMessage} onChoose={cloud.resolveAccountSwitch} />}
+            {privacyOpen && <PrivacyDataModal onClose={() => setPrivacyOpen(false)} onDeleteAccount={handleDeleteAccount} accountType={cloud.accountType} email={cloud.email} cloudStatus={cloud.cloudStatus} />}
           {celebrationKey > 0 && <VisualBurst id={celebrationKey} />}
           {unlockedModalLevel && (
             <UnlockModal
@@ -342,6 +416,7 @@ export default function App() {
               if (avatar) updateAvatar(avatar);
               navigate('briefing');
             }}
+            onSaveNickname={cloud.saveNickname}
             navigate={navigate}
           />
         )}
@@ -357,69 +432,12 @@ export default function App() {
             reduceEffects={reduceEffects}
           />
         )}
-        {currentPage === 'tech_district' && (
-          <TechDistrict
-            gameState={gameState}
-            updateState={updateState}
-            recordDecision={recordDecision}
-            markDeviceInspected={markDeviceInspected}
-            completePuzzle={completePuzzle}
-            onComplete={() => handleLocationComplete('tech-district', 'residential-block', 150)}
-            navigate={navigate}
-            onCompactTitleChange={setCompactZoneSubtitle}
-            onCompactBackChange={registerCompactZoneBack}
-            addEasterEgg={addEasterEgg}
-            reduceEffects={reduceEffects}
-          />
-        )}
-        {currentPage === 'residential_block' && (
-          <ResidentialBlock
-            gameState={gameState}
-            updateState={updateState}
-            recordDecision={recordDecision}
-            completePuzzle={completePuzzle}
-            onComplete={() => handleLocationComplete('residential-block', 'repair-lab', 120)}
-            navigate={navigate}
-            onCompactTitleChange={setCompactZoneSubtitle}
-            onCompactBackChange={registerCompactZoneBack}
-          />
-        )}
-        {currentPage === 'repair_lab' && (
-          <RepairLab
-            gameState={gameState}
-            recordDecision={recordDecision}
-            onComplete={() => handleLocationComplete('repair-lab', 'scrap-yard', 130)}
-            navigate={navigate}
-            updateState={updateState}
-          />
-        )}
-        {currentPage === 'scrap_yard' && (
-          <ScrapYard
-            gameState={gameState}
-            updateState={updateState}
-            onComplete={() => handleLocationComplete('scrap-yard', 'recycling-center', 140)}
-            navigate={navigate}
-            completePuzzle={completePuzzle}
-            onCompactTitleChange={setCompactZoneSubtitle}
-            onCompactBackChange={registerCompactZoneBack}
-          />
-        )}
-        {currentPage === 'recycling_center' && (
-          <RecyclingCenter
-            gameState={gameState}
-            updateState={updateState}
-            onComplete={() => handleLocationComplete('recycling-center', null, 160)}
-            navigate={navigate}
-          />
-        )}
-        {currentPage === 'final-mystery' && (
-          <FinalMystery
-            gameState={gameState}
-            updateState={updateState}
-            onComplete={handleCompleteGame}
-            navigate={navigate}
-          />
-        )}
+        {currentPage === 'tech_district' && <QuizZone zoneId="tech-district" gameState={gameState} updateState={updateState} onComplete={() => handleLocationComplete('tech-district', 'residential-block', 150)} navigate={navigate} timer={timer} reduceEffects={reduceEffects} />}
+        {currentPage === 'residential_block' && <QuizZone zoneId="residential-block" gameState={gameState} updateState={updateState} onComplete={() => handleLocationComplete('residential-block', 'repair-lab', 120)} navigate={navigate} timer={timer} reduceEffects={reduceEffects} />}
+        {currentPage === 'repair_lab' && <QuizZone zoneId="repair-lab" gameState={gameState} updateState={updateState} onComplete={() => handleLocationComplete('repair-lab', 'scrap-yard', 130)} navigate={navigate} timer={timer} reduceEffects={reduceEffects} />}
+        {currentPage === 'scrap_yard' && <QuizZone zoneId="scrap-yard" gameState={gameState} updateState={updateState} onComplete={() => handleLocationComplete('scrap-yard', 'recycling-center', 140)} navigate={navigate} timer={timer} reduceEffects={reduceEffects} />}
+        {currentPage === 'recycling_center' && <QuizZone zoneId="recycling-center" gameState={gameState} updateState={updateState} onComplete={() => handleLocationComplete('recycling-center', null, 160)} navigate={navigate} timer={timer} reduceEffects={reduceEffects} />}
+        {currentPage === 'final-mystery' && <QuizFinale gameState={gameState} updateState={updateState} onComplete={handleCompleteGame} reduceEffects={reduceEffects} />}
         {currentPage === 'results' && (
           <Results
             gameState={gameState}
@@ -439,27 +457,7 @@ export default function App() {
           <ImpactDashboard gameState={gameState} navigate={navigate} />
         )}
         {currentPage === 'leaderboard' && (
-          <Leaderboard gameState={gameState} getRank={getRank} navigate={navigate} />
-        )}
-        {currentPage === 'admin' && (
-          <AdminLogin
-            onLoginSuccess={() => setIsAdminAuth(true)}
-            navigate={navigate}
-          />
-        )}
-        {currentPage === 'admin_dashboard' && (
-          isAdminAuth ? (
-            <AdminDashboard
-              gameState={gameState}
-              onLogout={() => setIsAdminAuth(false)}
-              navigate={navigate}
-            />
-          ) : (
-            <AdminLogin
-              onLoginSuccess={() => setIsAdminAuth(true)}
-              navigate={navigate}
-            />
-          )
+          <Leaderboard gameState={gameState} getRank={getRank} navigate={navigate} userId={cloud.userId} supabaseEnabled={cloud.supabaseEnabled} />
         )}
         </PageInteractionMotion>
         </motion.div>

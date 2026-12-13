@@ -3,27 +3,36 @@ import { useLocalStorage } from './useLocalStorage';
 import { achievements } from '../data/achievements';
 import { LEVELS } from '../data/locations';
 import { DEFAULT_AVATAR } from '../data/avatars';
+import { QUIZ_BANK } from '../data/quizBank';
 
 const repairProgressionState = (state) => {
   if (!state) return state;
-  let completed = Array.isArray(state.completedLocations) ? [...state.completedLocations] : [];
-  let unlocked = Array.isArray(state.unlockedLocations) ? [...state.unlockedLocations] : ['tech-district'];
+  const priorCompleted = Array.isArray(state.completedLocations) ? [...state.completedLocations] : [];
+  const hasNewQuizClear = (zoneId) => {
+    const progress = state.quizProgress?.[zoneId];
+    if (progress?.cleared) return true;
+    const questions = QUIZ_BANK[zoneId]?.questions || [];
+    const field = questions.filter(question => ['scenario', 'mcq', 'myth'].includes(question.type));
+    const puzzles = questions.filter(question => !['scenario', 'mcq', 'myth'].includes(question.type));
+    const fieldDone = field.every(question => Boolean(progress?.answers?.[question.id]));
+    const puzzleDone = puzzles.every(question => progress?.solvedPuzzles?.includes(question.id));
+    const missed = field.filter(question => progress?.answers?.[question.id] && !progress.answers[question.id].finalCorrect).map(question => question.id);
+    const retriesDone = missed.every(id => progress?.retryDone?.includes(id));
+    return fieldDone && puzzleDone && retriesDone;
+  };
 
-  if (!unlocked.includes('tech-district')) {
-    unlocked.push('tech-district');
-  }
-
-  // Repair progression based on completed levels
+  // One-time migration: legacy device/puzzle completion alone no longer clears a zone.
+  const completed = priorCompleted.filter(hasNewQuizClear);
+  const unlocked = ['tech-district'];
   for (let i = 0; i < LEVELS.length - 1; i++) {
-    const currentId = LEVELS[i].id;
-    const nextId = LEVELS[i + 1].id;
-    if (completed.includes(currentId) && !unlocked.includes(nextId)) {
-      unlocked.push(nextId);
-    }
+    if (completed.includes(LEVELS[i].id)) unlocked.push(LEVELS[i + 1].id);
+    else break;
   }
 
   const finalCompleted = Array.from(new Set(completed));
   const finalUnlocked = Array.from(new Set(unlocked));
+  const savedUnlocked = state.unlockedLocations || [];
+  const progressionChanged = finalUnlocked.length !== savedUnlocked.length || finalUnlocked.some((id, index) => id !== savedUnlocked[index]);
 
   let modified = { ...state };
   if (!modified.avatar || !modified.avatar.headgearId) {
@@ -31,8 +40,8 @@ const repairProgressionState = (state) => {
   }
 
   if (
-    finalCompleted.length !== (state.completedLocations || []).length ||
-    finalUnlocked.length !== (state.unlockedLocations || []).length ||
+    finalCompleted.length !== priorCompleted.length ||
+    progressionChanged ||
     !state.avatar
   ) {
     return {
@@ -45,7 +54,7 @@ const repairProgressionState = (state) => {
   return modified;
 };
 
-const INITIAL_STATE = {
+export const INITIAL_STATE = {
   playerName: '',
   studentGrade: '3rd', // '1st' | '2nd' | '3rd' | '4th' | '5th' standard
   guideEnabled: true,
@@ -53,7 +62,7 @@ const INITIAL_STATE = {
   score: 0,
   ecoImpact: 0,
   resourceRecovery: 0,
-  cityRisk: 50,
+  cityRisk: 0,
   timeRemaining: 900, // 15 minutes
   completedLocations: [],
   inspectedDevices: [],
@@ -77,6 +86,10 @@ const INITIAL_STATE = {
   finalMysteryReasoning: [],
   finalMysteryComplete: false,
   finalMysteryEvaluation: null,
+  quizProgress: {},
+  quizResults: {},
+  quizStreak: 0,
+  finaleQuiz: { phase: 'reveal', index: 0, draft: {}, pledges: [] },
   easterEggs: [],
   devicesRepaired: 0,
   devicesRecycled: 0,
@@ -84,6 +97,10 @@ const INITIAL_STATE = {
   badDecisions: 0,
   presentationMode: false,
 };
+
+export function createInitialGameState() {
+  return JSON.parse(JSON.stringify(INITIAL_STATE));
+}
 
 export function useGameState() {
   const [gameState, setGameState] = useLocalStorage('ewaste-game-state', INITIAL_STATE);
@@ -234,7 +251,12 @@ export function useGameState() {
   }, [updateState]);
 
   const resetGame = useCallback(() => {
-    setGameState(INITIAL_STATE);
+    setGameState(createInitialGameState());
+    setNewAchievements([]);
+  }, [setGameState]);
+
+  const replaceGameState = useCallback((state) => {
+    setGameState(state ? { ...createInitialGameState(), ...state } : createInitialGameState());
     setNewAchievements([]);
   }, [setGameState]);
 
@@ -243,6 +265,7 @@ export function useGameState() {
       ...prev,
       playerName,
       studentGrade,
+      runId: globalThis.crypto?.randomUUID?.() || `run-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       gameStarted: true,
       timeRemaining: 900,
     }));
@@ -282,6 +305,7 @@ export function useGameState() {
     completePuzzle,
     addEasterEgg,
     resetGame,
+    replaceGameState,
     startGame,
     completeGame,
     getRank,

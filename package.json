@@ -9,18 +9,27 @@
     "preview": "vite preview",
     "cap:sync": "npm run build && npx cap sync android",
     "cap:open": "npx cap open android",
-    "check:reach": "node scripts/check-reach.mjs"
+    "check:reach": "node scripts/check-reach.mjs",
+    "test:supabase": "node scripts/test-supabase.mjs",
+    "check:leaderboard": "node scripts/check-leaderboard.mjs",
+    "check:navbar": "node scripts/check-navbar.mjs",
+    "check:home": "node scripts/check-home-layout.mjs",
+    "check:login": "node scripts/check-login.mjs",
+    "check:avatar": "node scripts/check-avatar.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.2",
     "@capacitor/cli": "^8.6.3",
     "@capacitor/core": "^9.0.0",
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/motion": "^9.0.2",
     "@capacitor/screen-orientation": "^9.0.2",
     "@capacitor/status-bar": "^9.0.2",
+    "@capgo/capacitor-social-login": "^9.0.2",
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
+    "@supabase/supabase-js": "^2.120.0",
     "framer-motion": "^15.0.1",
     "lucide-react": "^0.469.0",
     "react": "^18.3.1",
@@ -28,6 +37,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
     "@vitejs/plugin-react": "^4.3.4",
     "playwright": "^1.65.2",
     "vite": "^6.0.5"

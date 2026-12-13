@@ -7,7 +7,8 @@ import {
 import { locations } from '../data/locations';
 import { DEFAULT_AVATAR } from '../data/avatars';
 import { useIsMobile } from '../hooks/useIsMobile';
-import { devices, repairLabDevices, sortingItems } from '../data/devices';
+import { QUIZ_BANK, ZONE_ORDER } from '../data/quizBank';
+import { splitZoneQuestions } from '../hooks/useQuiz';
 import { useTilt } from '../hooks/useTilt';
 import { ZoneIcon, LockedVineIcon } from '../components/ZoneIcons';
 
@@ -116,34 +117,13 @@ const CONDUIT_PATHS = [
 ];
 
 function getProgress(locationId, gameState) {
-  let current = 0;
-  let total = 1;
-  let label = '0 of 1 tasks complete';
-  if (locationId === 'tech-district') {
-    const districtDevices = devices.filter(device => device.location === locationId);
-    total = districtDevices.length + 1;
-    current = districtDevices.filter(device => gameState.inspectedDevices?.includes(device.id)).length;
-    if (gameState.completedPuzzles?.includes('circuit-puzzle')) current += 1;
-    label = `${current} of ${total} tasks complete`;
-  } else if (locationId === 'residential-block') {
-    total = 2;
-    current = ['recycling-code', 'data-wipe'].filter(id => gameState.completedPuzzles?.includes(id)).length;
-    label = `${current} of ${total} puzzles solved`;
-  } else if (locationId === 'repair-lab') {
-    total = repairLabDevices.length;
-    const ids = new Set(repairLabDevices.map(device => device.id));
-    current = new Set((gameState.decisions || []).map(decision => decision.deviceId).filter(id => ids.has(id))).size;
-    label = `${current} of ${total} devices assessed`;
-  } else if (locationId === 'scrap-yard') {
-    total = 5;
-    current = Math.min(total, gameState.hazardsFound || 0);
-    label = `${current} of ${total} hazards found`;
-  } else if (locationId === 'recycling-center') {
-    total = sortingItems.length;
-    current = Math.min(total, gameState.recyclingScore || 0);
-    label = `${current} of ${total} items sorted correctly`;
-  }
-  return { label, pct: total ? Math.round((current / total) * 100) : 0 };
+  const { field, puzzles } = splitZoneQuestions(locationId);
+  const progress = gameState.quizProgress?.[locationId] || {};
+  const fieldDone = field.filter(question => progress.answers?.[question.id]).length;
+  const puzzleDone = puzzles.filter(question => progress.solvedPuzzles?.includes(question.id)).length;
+  const total = field.length + puzzles.length;
+  const current = fieldDone + puzzleDone;
+  return { label: `Field ${fieldDone}/${field.length} · Puzzle ${puzzleDone}/${puzzles.length}`, pct: total ? Math.round((current / total) * 100) : 0 };
 }
 
 export default function CityMap({ gameState, onLocationSelect, navigate, timer, reduceEffects = false }) {
@@ -363,6 +343,16 @@ export default function CityMap({ gameState, onLocationSelect, navigate, timer, 
             <span>{notice}</span>
           </div>
         )}
+
+        <section className="quiz-map-evidence" aria-label="Evidence board">
+          <div><small>EVIDENCE BOARD</small><b>{gameState.clues?.length || 0}/5 clues</b></div>
+          <div className="quiz-map-evidence-slots">{ZONE_ORDER.map((id, index) => {
+            const clue = gameState.clues?.find(item => item.id === QUIZ_BANK[id].clue.id);
+            return <article className={clue ? 'is-found' : ''} key={id} title={clue?.text || `Clue ${index + 1} locked`}>
+              <span>0{index + 1}</span>{clue ? <><b>{clue.title}</b><small>{clue.text}</small></> : <i>CLUE LOCKED</i>}
+            </article>;
+          })}</div>
+        </section>
 
         {/* =========================================================================
             PRIMARY VIEW: 3D ISOMETRIC ADVENTURE MAP (Matching Photo 2 in Game Theme)
