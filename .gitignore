@@ -26,3 +26,9 @@ dist-ssr
 artifacts/reachability/
 .env
 artifacts/
+
+# Android signing material and machine-local configuration
+*.jks
+*.keystore
+keystore.properties
+local.properties
